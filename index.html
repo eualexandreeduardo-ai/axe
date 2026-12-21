@@ -247,17 +247,53 @@ body.painel nav.cats{display:none}
 .elo{background:none;border:0;padding:8px;color:var(--roxo);font-weight:700;text-decoration:underline;cursor:pointer}
 
 /* ===== Painel de busca ===== */
-.lupa{position:fixed;inset:0;z-index:40;background:var(--creme);overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.lupa{position:fixed;inset:0;z-index:40;background:var(--creme);overflow-y:auto;overscroll-behavior:contain;text-align:center;animation:lupaEntra .28s ease both}
 .lupa[hidden]{display:none}
-.lupa form{display:flex;gap:10px;align-items:center;max-width:620px;margin:0 auto}
-.lupa input{flex:1;min-width:0;font-size:16px;min-height:48px;border-radius:999px}
-.lupa form button{background:none;border:0;color:var(--roxo);font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}
-#lupaRes{max-width:620px;margin:20px auto 0}
-.lupa .sugestoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
-.lupa .sugestoes a{padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--linha);color:var(--roxo);font-size:13px;font-weight:700}
-.lupa .achado{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--linha);text-align:left}
-.lupa .achado img{width:56px;height:56px;object-fit:cover;border-radius:12px;background:#f4eee6}
+.lupa.saindo{animation:lupaSai .2s ease both;pointer-events:none}
+.lupa svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lupa-topo{position:sticky;top:0;z-index:2;background:linear-gradient(160deg,#6d0a5b,var(--roxo) 55%,#3a0031);padding:calc(16px + env(safe-area-inset-top)) 18px 22px;border-radius:0 0 30px 30px;box-shadow:0 10px 28px rgba(86,0,71,.22)}
+.lupa-titulo{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;max-width:620px;margin:0 auto 14px}
+.lupa-titulo h2{grid-column:2;margin:0;color:var(--creme);font-size:19px;font-weight:600}
+.lupa-titulo button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(189,134,40,.55);background:none;color:var(--creme);display:grid;place-items:center;cursor:pointer}
+.lupa-titulo svg{width:18px;height:18px}
+#lupaForm{position:relative;max-width:620px;margin:0 auto}
+#lupaForm>svg{position:absolute;left:18px;top:50%;width:20px;height:20px;margin-top:-10px;color:var(--ouro)}
+.lupa input{width:100%;font-size:16px;min-height:54px;padding:10px 46px;border:1px solid transparent;border-radius:999px;background:#fff;appearance:none;-webkit-appearance:none}
+.lupa input:focus{outline:0;border-color:var(--ouro);box-shadow:0 0 0 4px rgba(189,134,40,.3)}
+#lupaRes{max-width:620px;margin:0 auto;padding:6px 16px calc(32px + env(safe-area-inset-bottom))}
+.lupa h3{display:flex;align-items:center;gap:12px;margin:24px 0 14px;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--roxo)}
+.lupa h3::before,.lupa h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(189,134,40,.6),transparent)}
+.cats-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cats-grade a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:104px;padding:14px 6px;border-radius:20px;background:#fff;box-shadow:0 4px 16px rgba(86,0,71,.07);font-size:11.5px;font-weight:700;line-height:1.3;color:var(--roxo);transition:transform .15s}
+.cats-grade i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#f7eef4;color:var(--ouro)}
+.cats-grade svg{width:24px;height:24px}
+.cats-grade a:active,.vitrine-lupa a:active,.lupa .achado:active{transform:scale(.95)}
+.recentes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.recentes button{padding:10px 16px;border-radius:999px;border:1px solid var(--linha);background:#fff;color:var(--roxo);font-size:13px;font-weight:600;cursor:pointer}
+.vitrine-lupa{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 12px}
+.vitrine-lupa::-webkit-scrollbar{display:none}
+.vitrine-lupa a{flex:0 0 136px;scroll-snap-align:start;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(86,0,71,.09);transition:transform .15s}
+.vitrine-lupa a:first-child{margin-left:auto}.vitrine-lupa a:last-child{margin-right:auto}
+.vitrine-lupa img{width:100%;aspect-ratio:4/5;object-fit:cover;background:#f4eee6;display:block}
+.vitrine-lupa span{display:block;padding:8px 8px 0;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vitrine-lupa strong{display:block;padding:2px 8px 12px;font-size:14px;color:var(--roxo)}
+.lupa .achado{display:flex;align-items:center;gap:14px;margin-bottom:10px;padding:10px;border-radius:20px;background:#fff;box-shadow:0 4px 16px rgba(86,0,71,.07);text-align:left;transition:transform .15s}
+.lupa .achado img{width:72px;height:72px;object-fit:cover;border-radius:14px;background:#f4eee6;flex-shrink:0}
+.lupa .achado>span{flex:1;min-width:0}
 .lupa .achado strong{display:block;font-size:14px}
+.lupa .achado>svg{width:18px;height:18px;color:var(--ouro);flex-shrink:0}
+.lupa .nada{padding:42px 12px 6px;color:var(--cinza)}
+.lupa .nada svg{width:54px;height:54px;color:var(--ouro);stroke-width:1}
+#lupaRes.anima>*{animation:lupaSobe .42s cubic-bezier(.2,.8,.2,1) both}
+#lupaRes.anima>*:nth-child(2){animation-delay:.04s}
+#lupaRes.anima>*:nth-child(3){animation-delay:.08s}
+#lupaRes.anima>*:nth-child(4){animation-delay:.12s}
+#lupaRes.anima>*:nth-child(n+5){animation-delay:.16s}
+#lupaRes.anima .cats-grade a{animation:lupaSobe .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*35ms + .05s)}
+@keyframes lupaEntra{from{opacity:0}to{opacity:1}}
+@keyframes lupaSai{to{opacity:0;transform:translateY(24px)}}
+@keyframes lupaSobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.lupa,.lupa.saindo,#lupaRes.anima>*,#lupaRes.anima .cats-grade a{animation:none}}
 body.buscando-aberto{overflow:hidden}
 </style>
 </head>
@@ -289,7 +325,10 @@ body.buscando-aberto{overflow:hidden}
   <a href="#/conta" data-tab="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10l1-6h12l1 6M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Meu Espaço</span></a>
 </nav>
 <div class="lupa" id="lupa" role="dialog" aria-modal="true" aria-label="Buscar produtos" hidden>
-  <form id="lupaForm" role="search"><input id="lupaQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="O que você procura?" aria-label="Buscar produtos"><button type="button" id="lupaFechar">Fechar</button></form>
+  <div class="lupa-topo">
+    <div class="lupa-titulo"><h2>O que te guia hoje?</h2><button type="button" id="lupaFechar" aria-label="Fechar busca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <form id="lupaForm" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><input id="lupaQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Velas, banhos, joias..." aria-label="Buscar produtos"></form>
+  </div>
   <div id="lupaRes" aria-live="polite"></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -837,27 +876,64 @@ async function finalizar(f){
 }
 
 // ---------- Painel de busca (lupa) ----------
+const ICONES={
+  "Velas e Incensos":"M12 3c2 2.5 3 4 3 5.5a3 3 0 0 1-6 0C9 7 10 5.5 12 3zM8 14h8v7H8z",
+  "Banhos e Essências":"M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 15a3 3 0 0 0 3 3",
+  "Joias e Amuletos":"M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z",
+  "Baralhos e Oráculos":"M9 4h10v14H9zM9 7L5 8l3 13 7-2M14 8l1.2 3L14 14l-1.2-3z",
+  "Vestuário":"M9 4l3 2 3-2 6 4-2 4-2-1v10H7V11l-2 1-2-4z",
+  "Kits e Presentes":"M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7C9 7 7 6 7 4.5S10 3 12 7c2-4 5-4 5-2.5S15 7 12 7z",
+  "Decoração":"M9 3h6M10 3v4c-3 2-4 4-4 7 0 4 2 7 3 7h6c1 0 3-3 3-7 0-3-1-5-4-7V3M7 12h10",
+  "Livros e Artigos":"M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14",
+  "Outros":"M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"
+};
+const desenho=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const BUSCAS="alma-axe-buscas";
+const lerBuscas=()=>{ try{ return JSON.parse(localStorage.getItem(BUSCAS))||[] }catch(e){ return [] } };
+function guardarBusca(q){ if(!q) return; try{ localStorage.setItem(BUSCAS,JSON.stringify([q,...lerBuscas().filter(x=>x!==q)].slice(0,5))) }catch(e){} }
+const semAcento=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let modoLupa="";
 function sugerirLupa(){
-  const q=$("#lupaQ").value.trim(), t=q.toLowerCase();
-  if(!q){ $("#lupaRes").innerHTML=`<p class="sub">Categorias</p><div class="sugestoes">${CATEGORIAS.map(c=>`<a href="#/categoria/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div>`; return }
-  const achados=ativos().filter(p=>(p.nome+" "+(p.categoria||"")+" "+(p.descricao||"")).toLowerCase().includes(t)).slice(0,20);
-  $("#lupaRes").innerHTML=achados.length
-    ? achados.map(p=>`<a class="achado" href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span><strong>${esc(p.nome)}</strong><span class="preco" style="font-size:14px">${BRL(p.preco)}</span></span></a>`).join("")
-    : `<p class="sub">Nenhum produto encontrado.</p>`;
+  const q=$("#lupaQ").value.trim(), t=semAcento(q), res=$("#lupaRes");
+  const modo=q?"resultado":"inicio";
+  res.classList.toggle("anima",modo!==modoLupa); modoLupa=modo;
+  if(!q){
+    const rec=lerBuscas(), novos=ativos().slice(0,8);
+    res.innerHTML=`${rec.length?`<h3>Você buscou</h3><div class="recentes">${rec.map(x=>`<button type="button" data-termo="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}
+      <h3>Categorias</h3><div class="cats-grade">${CATEGORIAS.map((c,i)=>`<a style="--i:${i}" href="#/categoria/${encodeURIComponent(c)}"><i>${desenho(ICONES[c]||ICONES.Outros)}</i>${esc(c)}</a>`).join("")}</div>
+      ${novos.length?`<h3>Novidades</h3><div class="vitrine-lupa">${novos.map(p=>`<a href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span>${esc(p.nome)}</span><strong>${BRL(p.preco)}</strong></a>`).join("")}</div>`:""}`;
+    return;
+  }
+  const achados=ativos().filter(p=>semAcento(p.nome+" "+(p.categoria||"")+" "+(p.descricao||"")).includes(t)).slice(0,20);
+  res.innerHTML=achados.length
+    ? `<h3>${achados.length} ${achados.length===1?"encontrado":"encontrados"}</h3>`+achados.map(p=>`<a class="achado" href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span><span class="sub">${esc(p.categoria||"")}</span><strong>${esc(p.nome)}</strong><span class="preco" style="font-size:15px">${BRL(p.preco)}</span></span>${desenho("M9 5l7 7-7 7")}</a>`).join("")
+    : `<div class="nada">${desenho(ICONES.Outros)}<p>Nada encontrado para “${esc(q)}”.<br>Tente outra palavra.</p></div>`;
 }
-function fecharLupa(){ $("#lupa").hidden=true; document.body.classList.remove("buscando-aberto"); $("#lupaQ").blur() }
+let fechando;
+function fecharLupa(suave){
+  const l=$("#lupa"); if(l.hidden) return;
+  const fim=()=>{ l.hidden=true; l.classList.remove("saindo") };
+  document.body.classList.remove("buscando-aberto"); $("#lupaQ").blur();
+  clearTimeout(fechando);
+  if(suave===true){ l.classList.add("saindo"); fechando=setTimeout(fim,200) } else fim();
+}
 function abrirLupa(){
-  $("#lupa").hidden=false; document.body.classList.add("buscando-aberto");
-  $("#lupaQ").value=""; sugerirLupa();
+  const l=$("#lupa"); clearTimeout(fechando); l.classList.remove("saindo");
+  l.hidden=false; l.scrollTop=0; document.body.classList.add("buscando-aberto");
+  $("#lupaQ").value=""; modoLupa=""; sugerirLupa();
   $("#lupaQ").focus(); // precisa ser no mesmo toque para o teclado do celular abrir
 }
 document.querySelector('.tabbar [data-tab="buscar"]').addEventListener("click", e=>{ e.preventDefault(); abrirLupa() });
-$("#lupaFechar").addEventListener("click", fecharLupa);
+$("#lupaFechar").addEventListener("click", ()=>fecharLupa(true));
 $("#lupaQ").addEventListener("input", sugerirLupa);
-$("#lupaRes").addEventListener("click", e=>{ if(e.target.closest("a")) fecharLupa() });
-$("#lupaForm").addEventListener("submit", ()=>{ const q=$("#lupaQ").value.trim(); fecharLupa(); location.hash="#/busca/"+encodeURIComponent(q) });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"&&!$("#lupa").hidden) fecharLupa() });
-window.addEventListener("hashchange", fecharLupa);
+$("#lupaRes").addEventListener("click", e=>{
+  const termo=e.target.closest("[data-termo]");
+  if(termo){ $("#lupaQ").value=termo.dataset.termo; sugerirLupa(); return }
+  if(e.target.closest("a")){ guardarBusca($("#lupaQ").value.trim()); fecharLupa() }
+});
+$("#lupaForm").addEventListener("submit", ()=>{ const q=$("#lupaQ").value.trim(); guardarBusca(q); fecharLupa(); location.hash="#/busca/"+encodeURIComponent(q) });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") fecharLupa(true) });
+window.addEventListener("hashchange", ()=>fecharLupa());
 
 // ---------- Roteamento e eventos ----------
 function route(){
