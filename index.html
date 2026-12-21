@@ -332,6 +332,17 @@ body.buscando-aberto{overflow:hidden}
 }
 </style>
 <style>.home-intro h1{margin-bottom:22px}</style>
+<style>
+/* Carrinho e Meu Espaço: cabeçalho sem busca */
+body.sem-busca header .search{display:none}
+.voltar-topo{display:none}
+@media(max-width:700px){
+  body.sem-busca nav.cats{display:none}
+  body.sem-busca header .top{position:relative;flex-wrap:nowrap;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 60px 12px;background:var(--roxo);border-radius:0 0 24px 24px;box-shadow:0 8px 20px rgba(86,0,71,.22)}
+  body.sem-busca header .brand img{height:56px;width:auto}
+  body.sem-busca .voltar-topo{display:grid;place-items:center;position:absolute;left:14px;bottom:18px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(189,134,40,.6);color:var(--creme);font-size:28px;line-height:1}
+}
+</style>
 </head>
 <body>
 <div class="brand-intro" aria-label="Alma &amp; Axé" role="img">
@@ -1301,6 +1312,13 @@ o.onload=()=>{ try{
   img.parentNode.querySelector("source")?.remove(); img.src=url;
 }catch(_){} };
 o.src="assets/logo-branco.png";
+})();
+</script>
+<script>
+(()=>{
+document.querySelector("header .top").insertAdjacentHTML("afterbegin",'<a class="voltar-topo" href="#/" aria-label="Voltar para a loja">‹</a>');
+const ajustar=()=>document.body.classList.toggle("sem-busca",["carrinho","checkout","obrigado","conta","admin","dono"].includes(location.hash.split("/")[1]));
+window.addEventListener("hashchange",ajustar); ajustar();
 })();
 </script>
 </body>
