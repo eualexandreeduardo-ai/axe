@@ -1051,6 +1051,13 @@ route();
 @media(max-width:700px){#sx{right:14px;bottom:calc(84px + env(safe-area-inset-bottom))}body.no-tabs #sx{bottom:calc(96px + env(safe-area-inset-bottom))}
 .sx-painel{position:fixed;inset:0;width:auto;height:100dvh;border-radius:0}.sx-topo{padding-top:calc(16px + env(safe-area-inset-top))}.sx-barra{padding-bottom:calc(10px + env(safe-area-inset-bottom))}#sx.aberto .sx-fab{display:none}}
 @media(prefers-reduced-motion:reduce){#sx *{animation:none!important}}
+.sx-login{width:min(360px,calc(100vw - 32px));border:0;border-top:5px solid var(--ouro);border-radius:20px;padding:24px;background:var(--creme);color:var(--texto);text-align:center;box-shadow:0 24px 60px rgba(40,0,34,.4)}
+.sx-login[open]{animation:sxSobe .3s ease}
+.sx-login::backdrop{background:rgba(40,0,34,.6);backdrop-filter:blur(3px)}
+.sx-login h2{font-size:20px}.sx-login p{font-size:14px;color:var(--cinza);margin:0 0 14px}
+.sx-login form{display:grid;gap:10px}
+.sx-login .sx-erro{color:var(--erro);margin:0}.sx-erro:empty{display:none}
+.sx-login>button{display:block;margin:12px auto 0;background:none;border:0;color:var(--roxo);font-weight:700!important;text-decoration:underline}
 /* botão compacto */
 .sx-fab{width:46px;height:46px;padding:0;justify-content:center;box-shadow:0 0 0 1px rgba(189,134,40,.7),0 6px 14px rgba(86,0,71,.25)}
 .sx-fab>span:not(.sx-ico){display:none}
@@ -1077,8 +1084,8 @@ const todos=()=>ler(K,[]);
 const mudar=(id,fn)=>{ const l=todos(), c=l.find(x=>x.id===id); if(c){ fn(c); gravar(K,l) } };
 
 const adm=()=>admin();
-const meu=()=>cliente()?.id||vis;
-const lista=()=>todos().filter(c=>adm()||c.dono===meu()||c.dono===vis).sort((a,b)=>b.ts-a.ts);
+const meu=()=>cliente()?.id;
+const lista=()=>todos().filter(c=>adm()||(meu()&&c.dono===meu())).sort((a,b)=>b.ts-a.ts);
 const eu=()=>adm()?"a":"c";
 const naoLidas=c=>c.msgs.filter(m=>m.de!==eu()&&m.ts>(c["lido_"+eu()]||0)).length;
 const online=()=>Date.now()-ler(PRES,0)<12000;
@@ -1089,6 +1096,13 @@ const q=s=>raiz.querySelector(s);
 raiz.innerHTML=`<section class="sx-painel" role="dialog" aria-label="Suporte" hidden></section>
 <button class="sx-fab" data-sx="abrir" aria-label="Abrir suporte"><span class="sx-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="2"/><rect x="17" y="13" width="4" height="6" rx="2"/><path d="M19 19c0 2-3 2.5-6 2.5"/></svg><i></i></span><span>Suporte</span></button>`;
 const painel=q(".sx-painel"), fab=q(".sx-fab");
+raiz.insertAdjacentHTML("beforeend",`<dialog class="sx-login" aria-labelledby="sxTit"><h2 id="sxTit">Entre para abrir um chamado</h2><p>Use sua conta de cliente e continue o atendimento.</p>
+<form id="sxLogin" novalidate><input name="email" placeholder="E-mail ou WhatsApp" aria-label="E-mail ou WhatsApp" autocomplete="username"><input name="senha" type="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password"><p class="sx-erro" role="alert"></p><button class="btn">Entrar e continuar</button></form>
+<button type="button" data-sx="criar">Criar conta ou entrar de outra forma</button><button type="button" data-sx="inicio">Voltar para a página principal</button></dialog>`);
+const login=q(".sx-login");
+let pendente=false, quem=meu();
+function mostrar(sim){ aberto=sim; painel.hidden=!sim; raiz.classList.toggle("aberto",sim); if(sim) montar() }
+function continuar(){ pendente=false; quem=meu(); tela="novo"; atual=null; mostrar(true) }
 
 function montar(){
   const c=atual&&todos().find(x=>x.id===atual);
@@ -1138,15 +1152,25 @@ raiz.addEventListener("click",e=>{
   e.stopPropagation();
   const b=e.target.closest("[data-sx]"); if(!b) return;
   const a=b.dataset.sx, v=b.dataset.v;
-  if(a==="abrir"){ aberto=!aberto; painel.hidden=!aberto; raiz.classList.toggle("aberto",aberto); if(aberto) montar(); else fab.focus() }
+  if(a==="abrir"){
+    if(!aberto&&!adm()&&!cliente()){ q(".sx-erro").textContent=""; login.showModal(); return }
+    mostrar(!aberto); if(!aberto) fab.focus() }
+  else if(a==="criar"){ pendente=true; login.close(); location.hash="#/conta/criar" }
+  else if(a==="inicio"){ pendente=false; login.close(); location.hash="#/" }
   else if(a==="voltar"){ tela="lista"; atual=null; montar() }
   else if(a==="novo"){ tela="novo"; montar() }
   else if(a==="ver"){ tela="chat"; atual=v; montar() }
   else if(a==="assunto"){ assunto=v; raiz.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v)) }
   else if(a==="encerrar"){ mudar(atual,c=>{ c.status="encerrado"; c.ts=Date.now() }); atualizar() }
 });
-raiz.addEventListener("submit",e=>{
+raiz.addEventListener("submit",async e=>{
   e.preventDefault(); e.stopPropagation();
+  if(e.target.id==="sxLogin"){
+    const f=e.target, u=await autenticar(Object.fromEntries(new FormData(f)),"cliente");
+    if(!u){ q(".sx-erro").textContent="E-mail, WhatsApp ou senha incorretos."; return }
+    S.clienteId=u.id; persist(); f.reset(); login.close(); route(); continuar(); return;
+  }
+  if(!adm()&&!cliente()) return;
   const f=e.target, t=f.elements.t.value.trim(); if(!t) return;
   const ts=Date.now();
   if(tela==="novo"){
@@ -1169,12 +1193,22 @@ let era=!!adm();
 function pulso(){
   if(adm()) gravar(PRES,Date.now());
   if(era!==!!adm()){ if(era) gravar(PRES,0); era=!!adm(); tela="lista"; atual=null; antes=0; if(aberto) montar() }
+  if(pendente&&cliente()&&!adm()) continuar();
+  if(!adm()&&quem!==meu()){ quem=meu(); tela="lista"; atual=null; antes=0; if(aberto) mostrar(!!quem) }
   atualizar();
 }
 setInterval(pulso,1500);
 window.addEventListener("storage",atualizar);
 window.addEventListener("hashchange",pulso);
 pulso();
+
+/* Transição entre páginas. Usa "top" para não deslocar as barras fixas. */
+window.addEventListener("hashchange",()=>{
+  const app=document.getElementById("app");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  app.style.position="relative";
+  app.animate([{opacity:0,top:"16px"},{opacity:1,top:"0px"}],{duration:380,easing:"cubic-bezier(.2,.7,.3,1)"});
+});
 })();
 </script>
 </body>
