@@ -309,6 +309,21 @@ body.buscando-aberto{overflow:hidden}
   header .search{--lupa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");--seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
 }
 </style>
+<style>
+.search{position:relative}
+.search button svg{display:block;margin:auto}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;background:#fff;color:var(--texto);border-radius:16px;border:1px solid var(--linha);box-shadow:0 16px 36px rgba(40,0,34,.25);max-height:60vh;overflow-y:auto;text-align:left}
+.sug[hidden]{display:none}
+.sug a{display:flex;gap:12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--linha);font-size:14px}
+.sug a:hover,.sug a:focus-visible{background:#f4eaf2}
+.sug img{width:46px;height:46px;object-fit:cover;border-radius:10px;flex:none}
+.sug b{display:block;color:var(--roxo)}.sug p{margin:0;padding:14px}
+@media(max-width:700px){
+  header .search::before,header .search button::after{display:none}
+  header .search button{font-size:16px;color:var(--roxo);display:grid;place-items:center}
+  header .brand img{width:min(84vw,340px);height:auto;max-height:150px;max-width:none;object-fit:contain}
+}
+</style>
 </head>
 <body>
 <div class="brand-intro" aria-label="Alma &amp; Axé" role="img">
@@ -317,7 +332,7 @@ body.buscando-aberto{overflow:hidden}
 <header>
   <div class="wrap top">
     <a class="brand" href="#/"><picture><source media="(max-width:700px)" srcset="assets/logo-branco.png"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></picture></a>
-    <form class="search" id="buscaForm"><input name="q" placeholder="Buscar produtos" aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
+    <form class="search" id="buscaForm"><input name="q" placeholder="Buscar produtos" aria-label="Buscar produtos"><button type="submit" aria-label="Buscar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></form>
     <div class="acoes"><a class="painel" href="#/conta">Meu Espaço</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
   </div>
   <nav class="cats" id="cats"></nav>
@@ -906,6 +921,22 @@ const lerBuscas=()=>{ try{ return JSON.parse(localStorage.getItem(BUSCAS))||[] }
 function guardarBusca(q){ if(!q) return; try{ localStorage.setItem(BUSCAS,JSON.stringify([q,...lerBuscas().filter(x=>x!==q)].slice(0,5))) }catch(e){} }
 const semAcento=t=>String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let modoLupa="";
+// distância de 1 letra (troca, falta ou sobra), para tolerar erro de digitação
+const quase=(a,b)=>{ let i=0; while(i<a.length&&a[i]===b[i]) i++; return [[1,1],[1,0],[0,1]].some(([x,y])=>b.slice(i+y).startsWith(a.slice(i+x))) };
+function procurar(q){
+  const t=semAcento(q).trim(), termos=t.split(/\s+/);
+  if(!t) return [];
+  return ativos().map(p=>{
+    const nome=semAcento(p.nome), palavras=nome.split(/\s+/), tudo=semAcento(p.nome+" "+(p.categoria||"")+" "+(p.descricao||""));
+    let n=0;
+    if(nome===t) n=100; else if(nome.startsWith(t)) n=90;
+    else if(termos.every(x=>palavras.some(w=>w.startsWith(x)))) n=80;
+    else if(termos.every(x=>nome.includes(x))) n=60;
+    else if(t.length>2&&termos.every(x=>tudo.includes(x))) n=30;
+    else if(termos.every(x=>palavras.some(w=>w.startsWith(x)||(x.length>3&&quase(x,w))))) n=20;
+    return {p,n};
+  }).filter(x=>x.n).sort((a,b)=>b.n-a.n||a.p.nome.localeCompare(b.p.nome)).map(x=>x.p);
+}
 function sugerirLupa(){
   const q=$("#lupaQ").value.trim(), t=semAcento(q), res=$("#lupaRes");
   const modo=q?"resultado":"inicio";
@@ -917,7 +948,7 @@ function sugerirLupa(){
       ${novos.length?`<h3>Novidades</h3><div class="vitrine-lupa">${novos.map(p=>`<a href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span>${esc(p.nome)}</span><strong>${BRL(p.preco)}</strong></a>`).join("")}</div>`:""}`;
     return;
   }
-  const achados=ativos().filter(p=>semAcento(p.nome+" "+(p.categoria||"")+" "+(p.descricao||"")).includes(t)).slice(0,20);
+  const achados=procurar(q).slice(0,20);
   res.innerHTML=achados.length
     ? `<h3>${achados.length} ${achados.length===1?"encontrado":"encontrados"}</h3>`+achados.map(p=>`<a class="achado" href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span><span class="sub">${esc(p.categoria||"")}</span><strong>${esc(p.nome)}</strong><span class="preco" style="font-size:15px">${BRL(p.preco)}</span></span>${desenho("M9 5l7 7-7 7")}</a>`).join("")
     : `<div class="nada">${desenho(ICONES.Outros)}<p>Nada encontrado para “${esc(q)}”.<br>Tente outra palavra.</p></div>`;
@@ -1222,6 +1253,44 @@ window.addEventListener("hashchange",()=>{
   app.style.position="relative";
   app.animate([{opacity:0,top:"16px"},{opacity:1,top:"0px"}],{duration:380,easing:"cubic-bezier(.2,.7,.3,1)"});
 });
+})();
+</script>
+<script>
+/* Sugestões enquanto digita na busca do topo */
+(()=>{
+const f=$("#buscaForm"), i=f.elements.q, l=document.createElement("div");
+l.className="sug"; l.hidden=true; f.append(l); i.autocomplete="off";
+const fechar=()=>l.hidden=true;
+function sugerir(){
+  const q=i.value.trim(); if(!q) return fechar();
+  const r=procurar(q).slice(0,6);
+  l.innerHTML=r.length?r.map(p=>`<a href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span>${esc(p.nome)}<b>${BRL(p.preco)}</b></span></a>`).join(""):`<p>Nenhum produto parecido com “${esc(q)}”.</p>`;
+  l.hidden=false;
+}
+i.addEventListener("input",sugerir); i.addEventListener("focus",sugerir);
+f.addEventListener("keydown",e=>{ if(e.key==="Escape") fechar() });
+document.addEventListener("click",e=>{ if(!f.contains(e.target)) fechar() });
+l.addEventListener("click",e=>{ if(e.target.closest("a")){ fechar(); i.value=""; i.blur() } });
+window.addEventListener("hashchange",fechar); f.addEventListener("submit",fechar);
+})();
+
+/* Logo do celular: recorta a margem transparente do arquivo para a marca aparecer grande */
+(()=>{
+if(!matchMedia("(max-width:700px)").matches) return;
+const o=new Image();
+o.onload=()=>{ try{
+  const c=document.createElement("canvas"), w=c.width=o.naturalWidth, h=c.height=o.naturalHeight, x=c.getContext("2d");
+  x.drawImage(o,0,0);
+  const d=x.getImageData(0,0,w,h).data;
+  let e=w,t=h,r=0,b=0;
+  for(let y=0;y<h;y++) for(let k=0;k<w;k++) if(d[(y*w+k)*4+3]>20){ e=Math.min(e,k); r=Math.max(r,k); t=Math.min(t,y); b=Math.max(b,y) }
+  if(r<=e||b<=t) return;
+  const n=document.createElement("canvas"); n.width=r-e+1; n.height=b-t+1;
+  n.getContext("2d").drawImage(c,e,t,n.width,n.height,0,0,n.width,n.height);
+  const img=document.querySelector("header .brand img"), url=n.toDataURL();
+  img.parentNode.querySelector("source")?.remove(); img.src=url;
+}catch(_){} };
+o.src="assets/logo-branco.png";
 })();
 </script>
 </body>
