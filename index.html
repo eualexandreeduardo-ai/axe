@@ -210,6 +210,44 @@ textarea{text-align:left}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;text-align:center;border-radius:999px}
 }
 @media(prefers-reduced-motion:reduce){.brand-intro{display:none}}
+
+/* ===== Conta e administração ===== */
+html,body{overflow-x:clip}
+body{touch-action:manipulation}
+body.painel nav.cats{display:none}
+.estreito{max-width:420px}.medio{max-width:760px}
+.medio>.box,.estreito>.box,.medio>form,.medio>.aviso{margin:12px 0}
+.medio h2{margin-top:22px}.medio .box h2{margin-top:6px}
+.largo{display:flex;width:100%;justify-content:center;margin-top:14px}
+.pilha{display:grid;gap:10px;margin:16px 0}
+.subnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:6px 0 16px;padding:2px}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:0 0 auto;padding:10px 16px;border-radius:999px;border:1px solid var(--linha);background:#fff;font-size:13px;font-weight:700;color:var(--roxo)}
+.subnav a:first-child{margin-left:auto}.subnav a:last-child{margin-right:auto}
+.subnav a.on{background:var(--roxo);border-color:var(--roxo);color:var(--creme)}
+.pedido{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kpi{display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.tempo{list-style:none;margin:0 0 14px;padding:0}
+.tempo li{position:relative;padding:22px 0 0;color:var(--cinza);display:flex;flex-direction:column}
+.tempo li::before{content:"";position:absolute;top:4px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;border:2px solid #cdbfb4;background:#fff}
+.tempo li.feito{color:var(--roxo);font-weight:700}
+.tempo li.feito::before{background:var(--ouro);border-color:var(--ouro)}
+.elo{background:none;border:0;padding:8px;color:var(--roxo);font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* ===== Painel de busca ===== */
+.lupa{position:fixed;inset:0;z-index:40;background:var(--creme);overflow-y:auto;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.lupa[hidden]{display:none}
+.lupa form{display:flex;gap:10px;align-items:center;max-width:620px;margin:0 auto}
+.lupa input{flex:1;min-width:0;font-size:16px;min-height:48px;border-radius:999px}
+.lupa form button{background:none;border:0;color:var(--roxo);font-weight:700;min-height:44px;padding:0 4px;cursor:pointer}
+#lupaRes{max-width:620px;margin:20px auto 0}
+.lupa .sugestoes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+.lupa .sugestoes a{padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--linha);color:var(--roxo);font-size:13px;font-weight:700}
+.lupa .achado{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--linha);text-align:left}
+.lupa .achado img{width:56px;height:56px;object-fit:cover;border-radius:12px;background:#f4eee6}
+.lupa .achado strong{display:block;font-size:14px}
+body.buscando-aberto{overflow:hidden}
 </style>
 </head>
 <body>
@@ -220,7 +258,7 @@ textarea{text-align:left}
   <div class="wrap top">
     <a class="brand" href="#/"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></a>
     <form class="search" id="buscaForm"><input name="q" placeholder="Buscar produtos" aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
-    <div class="acoes"><a class="painel" href="#/admin">Área da loja</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
+    <div class="acoes"><a class="painel" href="#/conta">Meu Espaço</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
   </div>
   <nav class="cats" id="cats"></nav>
 </header>
@@ -237,8 +275,12 @@ textarea{text-align:left}
   <a href="#/" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Início</span></a>
   <a href="#/buscar" data-tab="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><span>Buscar</span></a>
   <a href="#/carrinho" data-tab="carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8zM9 8a3 3 0 0 1 6 0"/></svg><span>Carrinho</span><span class="badge" id="cartM">0</span></a>
-  <a href="#/admin" data-tab="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10l1-6h12l1 6M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Área da loja</span></a>
+  <a href="#/conta" data-tab="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10l1-6h12l1 6M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Meu Espaço</span></a>
 </nav>
+<div class="lupa" id="lupa" role="dialog" aria-modal="true" aria-label="Buscar produtos" hidden>
+  <form id="lupaForm" role="search"><input id="lupaQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="O que você procura?" aria-label="Buscar produtos"><button type="button" id="lupaFechar">Fechar</button></form>
+  <div id="lupaRes" aria-live="polite"></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -246,11 +288,11 @@ const LOGO_COR = "assets/logo-colorido-sem-fundo.png";
 const LOGO_BR = "assets/logo-branco.png";
 const CATEGORIAS = ["Velas e Incensos","Banhos e Essências","Joias e Amuletos","Baralhos e Oráculos","Vestuário","Kits e Presentes","Decoração","Livros e Artigos","Outros"];
 const STORE_KEY = "alma-axe-loja-v1";
-const ADMIN_SENHA = "alma2026"; // PROTÓTIPO: trocar por login real (backend) antes de publicar
+const CODIGO_LOJA = "alma2026"; // PROTÓTIPO: só libera a criação da conta principal; trocar por login real (backend)
 
 // ---------- Camada de dados (trocar por backend, ex.: Supabase, na fase final) ----------
 const DB = {
-  load(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)); return {produtos:d?.produtos||[],carrinho:d?.carrinho||[],pedidos:d?.pedidos||[]} }catch(e){ return {produtos:[],carrinho:[],pedidos:[]} } },
+  load(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)); return {produtos:d?.produtos||[],carrinho:d?.carrinho||[],pedidos:d?.pedidos||[],usuarios:d?.usuarios||[],clienteId:d?.clienteId||null,loja:d?.loja||{}} }catch(e){ return {produtos:[],carrinho:[],pedidos:[],usuarios:[],clienteId:null,loja:{}} } },
   save(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true }catch(e){ toast("Armazenamento cheio. Use fotos menores ou menos fotos."); return false } }
 };
 let S = DB.load();
@@ -347,6 +389,7 @@ function vProduto(id){
         ${p.estoque>0?`<div class="linhaq"><label style="margin:0">Quantidade</label><div class="passo"><button type="button" data-q="-1" aria-label="Diminuir">−</button><input type="number" id="qtd" min="1" max="${p.estoque}" value="1" inputmode="numeric" aria-label="Quantidade"><button type="button" data-q="1" aria-label="Aumentar">+</button></div></div>
         <div class="acoes-prod" style="display:grid;gap:10px"><button class="btn" data-acao="add">Adicionar ao carrinho</button><button class="btn ouro" data-acao="buy">Comprar agora</button></div>
         <div class="buybar"><button class="btn linha" data-acao="add">Adicionar</button><button class="btn ouro" data-acao="buy">Comprar agora</button></div>`:""}
+        <div style="margin-top:14px"><button class="elo" data-conta="favoritar" data-id="${p.id}">${cliente()?.favoritos.includes(p.id)?"♥ Nos favoritos":"♡ Favoritar"}</button></div>
         <div class="box" style="margin-top:20px"><h2 style="font-size:16px">Descrição</h2><p style="white-space:pre-line;margin:0;line-height:1.6">${esc(p.descricao||"Sem descrição.")}</p></div>
       </div>
     </div></div>`;
@@ -380,7 +423,8 @@ function vCheckout(){
   if(!itens.length) return `<div class="wrap vazio-msg"><p>Seu carrinho está vazio.</p><a class="btn" href="#/">Voltar à loja</a></div>`;
   const total=itens.reduce((a,i)=>a+i.p.preco*i.qtd,0);
   const auto={nome:"name",email:"email",tel:"tel",cep:"postal-code",endereco:"street-address",bairro:"address-level3",cidade:"address-level2"};
-  const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${n==="tel"?"tel":t}" autocomplete="${auto[n]}" ${n==="cep"?'inputmode="numeric"':''} required></div>`;
+  const u=cliente(), pre=u?{nome:u.nome,email:u.email,tel:u.tel,...u.endereco}:{};
+  const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${n==="tel"?"tel":t}" autocomplete="${auto[n]}" value="${esc(pre[n]||"")}" ${n==="cep"?'inputmode="numeric"':''} required></div>`;
   return `<div class="wrap"><h1>Finalizar compra</h1><div class="prod">
     <form class="box" id="form" novalidate>
       <h2 style="font-size:16px">Seus dados</h2>
@@ -404,30 +448,225 @@ function vObrigado(id){
     <p>Número do pedido: <strong>${esc(id||"")}</strong></p>
     ${p?`<p>Obrigada, ${esc(p.cliente.nome.split(" ")[0])}!</p>`:""}
     <div class="aviso" style="max-width:520px;margin:20px auto">Versão de protótipo do checkout. Nenhum pagamento foi cobrado.</div>
-    <a class="btn" href="#/">Voltar à loja</a></div>`;
+    <div class="pilha">${p&&cliente()&&p.clienteId===cliente().id?`<a class="btn" href="#/conta/pedido/${p.id}">Acompanhar pedido</a>`:""}<a class="btn linha" href="#/">Voltar à loja</a></div></div>`;
 }
 
-// ---------- Painel da cliente ----------
-let adminOk=false, rascunho=[];
-function vAdmin(){
-  if(!adminOk) return `<div class="wrap" style="max-width:380px"><h1>Área da loja</h1>
-    <form class="box" id="login"><label>Senha</label><input type="password" name="s" required>
-    <button class="btn" style="width:100%;margin-top:14px">Entrar</button><p class="sub" id="loginErr"></p></form></div>`;
-  const linhas = S.produtos.map(p=>`<tr>
+// ========== Contas, pedidos e administração ==========
+// PROTÓTIPO: contas e pedidos ficam só neste aparelho. Na fase final, trocar por backend com login real.
+const FLUXO = ["recebido","pago","separando","enviado","entregue"];
+const ROTULO = {recebido:"Pedido recebido",pago:"Pagamento confirmado",separando:"Em separação",enviado:"Enviado",entregue:"Entregue",cancelado:"Cancelado"};
+const statusDe = o => ROTULO[o.status] ? o.status : "recebido";
+const usuario = id => S.usuarios.find(u=>u.id===id);
+const cliente = () => usuario(S.clienteId);
+const lerAdm = () => { try{ return sessionStorage.getItem("alma-axe-adm") }catch(e){ return null } };
+let admId = lerAdm();
+const admin = () => { const u=usuario(admId); return u&&u.papel==="admin"?u:null };
+function setAdm(id){ admId=id; try{ id?sessionStorage.setItem("alma-axe-adm",id):sessionStorage.removeItem("alma-axe-adm") }catch(e){} }
+const data = t => new Date(t).toLocaleDateString("pt-BR");
+const zap = n => { const d=String(n||"").replace(/\D/g,""); return d ? "https://wa.me/"+(d.length<=11?"55":"")+d : "" };
+async function cifrar(senha, sal){
+  const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sal+":"+senha));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function criarUsuario(d, papel){
+  const email=String(d.email||"").trim().toLowerCase(), nome=String(d.nome||"").trim();
+  if(!nome) return toast("Informe seu nome.");
+  if(!/^\S+@\S+\.\S+$/.test(email)) return toast("Confira o e-mail.");
+  if(String(d.senha||"").length<8) return toast("A senha precisa ter 8 caracteres ou mais.");
+  if(S.usuarios.some(u=>u.papel===papel&&u.email===email)) return toast("Já existe uma conta com este e-mail.");
+  const salt=uid();
+  const u={id:uid(),papel,nome,email,tel:String(d.tel||"").trim(),salt,hash:await cifrar(d.senha,salt),favoritos:[],endereco:{},criado:Date.now()};
+  S.usuarios.push(u);
+  if(!persist()){ S.usuarios.pop(); return }
+  return u;
+}
+async function autenticar(d, papel){
+  const email=String(d.email||"").trim().toLowerCase();
+  const u=S.usuarios.find(x=>x.papel===papel&&x.email===email);
+  return u && await cifrar(d.senha,u.salt)===u.hash ? u : null;
+}
+
+// ---------- Telas de acesso ----------
+const inp=(n,l,t="text",v="",extra="")=>`<label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${extra}>`;
+const abas=(itens,ativo)=>`<div class="subnav">${itens.map(([h,l,k])=>`<a href="${h}" class="${k===ativo?'on':''}">${l}</a>`).join("")}</div>`;
+function vAcesso(modo){
+  const loja=modo==="loja", criar=modo==="criar", semAdm=!S.usuarios.some(u=>u.papel==="admin");
+  let form;
+  if(loja && semAdm) form=`<form class="box" id="primeiroAdm" novalidate><p class="sub">Primeiro acesso: crie a conta principal da loja.</p>
+    ${inp("codigo","Código da loja","password")}${inp("nome","Seu nome","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Crie uma senha","password","",'autocomplete="new-password"')}
+    <button class="btn largo">Criar conta da loja</button></form>`;
+  else if(criar) form=`<form class="box" id="cadastro" novalidate>
+    ${inp("nome","Nome completo","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("tel","WhatsApp","tel","",'autocomplete="tel"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
+    <button class="btn largo">Criar minha conta</button><p class="sub"><a href="#/conta">Já tenho conta</a></p></form>`;
+  else form=`<form class="box" id="${loja?'loginAdm':'loginCli'}" novalidate>
+    ${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Senha","password","",'autocomplete="current-password"')}
+    <button class="btn largo">Entrar</button>${loja?"":'<a class="btn linha largo" href="#/conta/criar">Criar conta</a>'}</form>`;
+  return `<div class="wrap estreito"><h1>${loja?"Administração da loja":"Meu Espaço"}</h1>
+    ${abas([["#/conta","Sou cliente","cli"],["#/conta/loja","Sou da loja","loja"]], loja?"loja":"cli")}${form}</div>`;
+}
+
+// ---------- Pedidos (cliente e loja) ----------
+const selo = o => `<span class="status ${statusDe(o)==='cancelado'?'no':'ok'}">${ROTULO[statusDe(o)]}</span>`;
+const cartaoPedido = (o,base) => `<a class="box pedido" href="${base}/${encodeURIComponent(o.id)}">${selo(o)}<strong>Pedido ${esc(o.id)}</strong>
+  <span class="sub">${data(o.data)} · ${o.itens.map(i=>`${i.qtd}× ${esc(i.nome)}`).join(", ")}</span><span class="preco">${BRL(o.total)}</span>${o.devolucao?'<span class="sub">Troca ou devolução solicitada</span>':""}</a>`;
+function linhaTempo(o){
+  if(statusDe(o)==="cancelado") return `<p class="status no">Pedido cancelado</p>`;
+  const at=FLUXO.indexOf(statusDe(o));
+  return `<ol class="tempo">${FLUXO.map((s,i)=>{ const h=(o.historico||[]).find(x=>x.status===s); return `<li class="${i<=at?'feito':''}">${ROTULO[s]}${h?`<span class="sub">${data(h.data)}</span>`:""}</li>` }).join("")}</ol>`;
+}
+function detalhePedido(o){
+  return `<div class="box">${linhaTempo(o)}
+    ${o.rastreio?`<p>Código de rastreio<br><strong>${esc(o.rastreio)}</strong>${o.transportadora?`<br><span class="sub">${esc(o.transportadora)}</span>`:""}</p><button class="btn linha sm" data-conta="copiar" data-id="${esc(o.rastreio)}">Copiar código</button>`:`<p class="sub">O código de rastreio aparece aqui quando o pedido for enviado.</p>`}</div>
+  <div class="box"><h2>Itens</h2>${o.itens.map(i=>`<p>${i.qtd}× ${esc(i.nome)}<br><span class="sub">${BRL(i.preco*i.qtd)}</span></p>`).join("")}<div class="total">${BRL(o.total)}</div></div>
+  <div class="box"><h2>Entrega</h2><p>${esc(o.cliente.endereco)}<br>${esc(o.cliente.bairro)} · ${esc(o.cliente.cidade)}<br>CEP ${esc(o.cliente.cep)}</p></div>`;
+}
+function mudarStatus(o,novo){
+  if(statusDe(o)===novo || statusDe(o)==="cancelado") return;
+  if(novo==="cancelado") o.itens.forEach(i=>{ const p=achar(i.id); if(p) p.estoque+=i.qtd });
+  o.status=novo; (o.historico=o.historico||[]).push({status:novo,data:Date.now()});
+}
+
+// ---------- Área do cliente ----------
+function vConta(sec,id){
+  const u=cliente();
+  if(sec==="loja") return admin()?vAdmin():vAcesso("loja");
+  if(!u){ if(admin()&&!sec) return vAdmin(); return vAcesso(sec==="criar"?"criar":"cli") }
+  const meus=S.pedidos.filter(o=>o.clienteId===u.id).slice().reverse();
+  sec=!sec||sec==="criar"?"pedidos":sec;
+  const nav=abas([["#/conta","Pedidos","pedidos"],["#/conta/cancelados","Cancelados","cancelados"],["#/conta/favoritos","Favoritos","favoritos"],["#/conta/dados","Meus dados","dados"]], sec==="pedido"?"pedidos":sec);
+  let corpo="";
+  if(sec==="pedido"){
+    const o=meus.find(x=>x.id===id);
+    if(!o) corpo=`<p class="vazio-msg">Pedido não encontrado.</p>`;
+    else {
+      const st=statusDe(o), entregue=(o.historico||[]).find(h=>h.status==="entregue");
+      const noPrazo=st==="entregue" && entregue && Date.now()-entregue.data<=7*864e5;
+      corpo=`<h2>Pedido ${esc(o.id)}</h2>${detalhePedido(o)}<div class="pilha">
+        <button class="btn" data-conta="repetir" data-id="${esc(o.id)}">Pedir novamente</button>
+        ${["recebido","pago","separando"].includes(st)?`<button class="btn linha" data-conta="cancelar" data-id="${esc(o.id)}">Cancelar pedido</button>`:""}
+        ${zap(S.loja.whats)?`<a class="btn linha" target="_blank" rel="noopener" href="${zap(S.loja.whats)}?text=${encodeURIComponent("Olá! É sobre o pedido "+o.id)}">Falar com a loja</a>`:""}</div>
+        ${o.devolucao?`<div class="aviso">Troca ou devolução solicitada em ${data(o.devolucao.data)}. A loja vai entrar em contato.</div>`:noPrazo?`<form class="box" id="devolucao" data-id="${esc(o.id)}"><label>Troca ou devolução (até 7 dias)</label><textarea name="motivo" rows="3" placeholder="Conte o que aconteceu"></textarea><button class="btn linha largo">Enviar solicitação</button></form>`:""}`;
+    }
+  } else if(sec==="favoritos"){
+    const favs=ativos().filter(p=>u.favoritos.includes(p.id));
+    corpo=favs.length?`<div class="grid">${favs.map(p=>`<a class="card" href="#/produto/${p.id}">${thumb(p)}<div class="info"><div class="nome">${esc(p.nome)}</div><div class="preco">${BRL(p.preco)}</div></div></a>`).join("")}</div>`:`<p class="vazio-msg">Toque em “Favoritar” em um produto para guardá-lo aqui.</p>`;
+  } else if(sec==="dados"){
+    const e=u.endereco||{};
+    corpo=`<form class="box" id="meusDados" novalidate>${inp("nome","Nome completo","text",u.nome)}${inp("tel","WhatsApp","tel",u.tel)}
+      <h2>Endereço de entrega</h2>${inp("cep","CEP","text",e.cep||"",'inputmode="numeric"')}${inp("endereco","Endereço","text",e.endereco||"")}${inp("bairro","Bairro","text",e.bairro||"")}${inp("cidade","Cidade / UF","text",e.cidade||"")}
+      <button class="btn largo">Salvar</button></form>
+      <form class="box" id="trocarSenha" novalidate><h2>Alterar senha</h2>${inp("atual","Senha atual","password")}${inp("senha","Nova senha","password")}<button class="btn linha largo">Alterar senha</button></form>
+      <div class="pilha"><button class="btn linha" data-conta="sairCli">Sair da conta</button><button class="btn perigo" data-conta="apagarConta">Excluir minha conta</button></div>`;
+  } else {
+    const lista=meus.filter(o=>(statusDe(o)==="cancelado")===(sec==="cancelados"));
+    corpo=lista.length?lista.map(o=>cartaoPedido(o,"#/conta/pedido")).join(""):`<div class="vazio-msg"><p>${sec==="cancelados"?"Nenhum pedido cancelado.":"Você ainda não fez pedidos."}</p>${sec==="pedidos"?'<a class="btn" href="#/">Ver produtos</a>':""}</div>`;
+  }
+  return `<div class="wrap medio"><h1>Olá, ${esc(u.nome.split(" ")[0])}</h1>${nav}${corpo}</div>`;
+}
+
+// ---------- Administração ----------
+function vProdutosAdm(){
+  const linhas=S.produtos.map(p=>`<tr>
     <td style="width:56px">${p.imagens?.[0]?`<img src="${p.imagens[0]}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px">`:""}</td>
     <td>${esc(p.nome)}</td><td data-l="Categoria">${esc(p.categoria||"—")}</td><td data-l="Preço">${BRL(p.preco)}</td><td data-l="Estoque">${p.estoque}</td>
     <td><button class="btn linha sm" data-tog="${p.id}">${p.ativo!==false?"Visível":"Oculto"}</button></td>
     <td style="white-space:nowrap"><button class="btn linha sm" data-edit="${p.id}">Editar</button> <button class="btn perigo sm" data-rm="${p.id}">Excluir</button></td></tr>`).join("");
-  const pedidos = S.pedidos.slice().reverse().map(o=>`<div class="box" style="margin-bottom:10px"><strong>#${esc(o.id)}</strong> · ${new Date(o.data).toLocaleString("pt-BR")} · ${BRL(o.total)} · ${esc(o.cliente.nome)} (${esc(o.cliente.tel)})<div class="sub">${o.itens.map(i=>`${i.qtd}× ${esc(i.nome)}`).join(", ")} · status: ${esc(o.status)}</div></div>`).join("");
-  return `<div class="wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1>Gerenciar loja</h1>
-      <div style="display:flex;gap:8px"><button class="btn" id="novo">+ Novo produto</button><button class="btn linha" id="sair">Sair</button></div></div>
-    <div class="box" style="padding:0;overflow:auto;margin-top:16px"><table class="tabela"><thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Loja</th><th></th></tr></thead>
-    <tbody>${linhas || `<tr><td colspan="7" class="vazio-msg">Nenhum produto ainda. Clique em “+ Novo produto” para começar.</td></tr>`}</tbody></table></div>
-    <h2 style="margin-top:28px">Pedidos (${S.pedidos.length})</h2>
-    ${pedidos || '<p class="sub">Nenhum pedido ainda.</p>'}
-  </div>`;
+  return `<button class="btn" id="novo">+ Novo produto</button><div class="box" style="padding:0;overflow:auto;margin-top:16px"><table class="tabela"><thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Loja</th><th></th></tr></thead>
+    <tbody>${linhas||`<tr><td colspan="7" class="vazio-msg">Nenhum produto ainda.</td></tr>`}</tbody></table></div>`;
 }
+function vAdmin(sec,id){
+  const a=admin(); if(!a) return vAcesso("loja");
+  sec=sec||"resumo";
+  const clientes=S.usuarios.filter(u=>u.papel==="cliente");
+  const nav=abas([["#/admin","Resumo","resumo"],["#/admin/pedidos","Pedidos","pedidos"],["#/admin/produtos","Produtos","produtos"],["#/admin/clientes","Clientes","clientes"],["#/admin/equipe","Equipe","equipe"],["#/admin/loja","Loja","loja"]], sec==="pedido"?"pedidos":sec==="cliente"?"clientes":sec);
+  const lista=os=>os.length?os.slice().reverse().map(o=>cartaoPedido(o,"#/admin/pedido")).join(""):`<p class="sub">Nenhum pedido.</p>`;
+  let c="";
+  if(sec==="resumo"){
+    const validos=S.pedidos.filter(o=>statusDe(o)!=="cancelado");
+    const fila=validos.filter(o=>["recebido","pago","separando"].includes(statusDe(o)));
+    const baixo=S.produtos.filter(p=>p.estoque<=2), trocas=S.pedidos.filter(o=>o.devolucao);
+    const kpi=(v,l,h)=>`<a class="box kpi" href="${h}"><span class="total">${v}</span><span class="sub">${l}</span></a>`;
+    c=`<div class="kpis">${kpi(BRL(validos.reduce((s,o)=>s+o.total,0)),"em pedidos","#/admin/pedidos")}${kpi(fila.length,"a enviar","#/admin/pedidos")}${kpi(clientes.length,"clientes","#/admin/clientes")}${kpi(baixo.length,"com estoque baixo","#/admin/produtos")}</div>
+      ${trocas.length?`<h2>Trocas e devoluções</h2>${lista(trocas)}`:""}<h2>A enviar</h2>${lista(fila)}
+      ${baixo.length?`<h2>Estoque baixo</h2><div class="box">${baixo.map(p=>`<p><a href="#/admin/editar/${p.id}">${esc(p.nome)}</a><br><span class="sub">${p.estoque} unidade(s)</span></p>`).join("")}</div>`:""}`;
+  } else if(sec==="pedidos") c=lista(S.pedidos);
+  else if(sec==="pedido"){
+    const o=S.pedidos.find(x=>x.id===id);
+    c=!o?`<p class="sub">Pedido não encontrado.</p>`:`<h2>Pedido ${esc(o.id)}</h2>
+      <div class="box"><p><strong>${esc(o.cliente.nome)}</strong><br>${esc(o.cliente.email)}</p>${zap(o.cliente.tel)?`<a class="btn linha sm" target="_blank" rel="noopener" href="${zap(o.cliente.tel)}">Chamar no WhatsApp</a>`:""}</div>
+      ${o.devolucao?`<div class="aviso">Troca/devolução pedida em ${data(o.devolucao.data)}: ${esc(o.devolucao.motivo)}</div>`:""}
+      ${statusDe(o)==="cancelado"?"":`<form class="box" id="atualizarPedido" data-id="${esc(o.id)}"><label>Situação</label><select name="status">${[...FLUXO,"cancelado"].map(s=>`<option value="${s}" ${s===statusDe(o)?"selected":""}>${ROTULO[s]}</option>`).join("")}</select>
+        ${inp("rastreio","Código de rastreio","text",o.rastreio||"")}${inp("transportadora","Transportadora","text",o.transportadora||"",'placeholder="Correios, motoboy..."')}<button class="btn largo">Atualizar pedido</button></form>`}
+      ${detalhePedido(o)}`;
+  } else if(sec==="produtos") c=vProdutosAdm();
+  else if(sec==="clientes") c=clientes.length?clientes.map(u=>{ const os=S.pedidos.filter(o=>o.clienteId===u.id&&statusDe(o)!=="cancelado");
+      return `<a class="box pedido" href="#/admin/cliente/${u.id}"><strong>${esc(u.nome)}</strong><span class="sub">${esc(u.email)}</span><span class="sub">${os.length} pedido(s) · ${BRL(os.reduce((s,o)=>s+o.total,0))}</span></a>` }).join(""):`<p class="sub">Nenhum cliente cadastrado.</p>`;
+  else if(sec==="cliente"){
+    const u=clientes.find(x=>x.id===id), e=u?.endereco||{};
+    c=!u?`<p class="sub">Cliente não encontrado.</p>`:`<div class="box"><h2>${esc(u.nome)}</h2><p>${esc(u.email)}<br>${esc(u.tel)}<br><span class="sub">Cliente desde ${data(u.criado)}</span></p>${e.endereco?`<p>${esc(e.endereco)}<br>${esc(e.bairro)} · ${esc(e.cidade)} · ${esc(e.cep)}</p>`:""}${zap(u.tel)?`<a class="btn linha sm" target="_blank" rel="noopener" href="${zap(u.tel)}">Chamar no WhatsApp</a>`:""}</div>${lista(S.pedidos.filter(o=>o.clienteId===u.id))}`;
+  } else if(sec==="equipe"){
+    c=`${S.usuarios.filter(u=>u.papel==="admin").map(u=>`<div class="box pedido"><strong>${esc(u.nome)}</strong><span class="sub">${esc(u.email)} · ${u.dono?"Conta principal":"Administrador"}</span>${a.dono&&!u.dono?`<button class="btn perigo sm" data-conta="removerAdm" data-id="${u.id}">Remover</button>`:""}</div>`).join("")}
+      ${a.dono?`<form class="box" id="novoAdm" novalidate><h2>Adicionar administrador</h2>${inp("nome","Nome")}${inp("email","E-mail","email")}${inp("senha","Senha provisória (mínimo 8)","password","",'autocomplete="new-password"')}<button class="btn largo">Adicionar</button></form>`:`<p class="sub">Só a conta principal adiciona ou remove administradores.</p>`}`;
+  } else if(sec==="loja"){
+    c=`<form class="box" id="configLoja">${inp("whats","WhatsApp da loja (com DDD)","tel",S.loja.whats||"")}<button class="btn largo">Salvar</button></form>
+      <div class="box"><h2>Cópia de segurança</h2><p class="sub">Baixa produtos, pedidos e clientes (sem senhas).</p><button class="btn linha" data-conta="exportar">Baixar arquivo</button></div>`;
+  }
+  return `<div class="wrap medio"><h1>Gerenciar loja</h1><p class="sub">${esc(a.nome)} · <button class="elo" data-conta="sairAdm">Sair</button></p>${nav}${c}</div>`;
+}
+
+// ---------- Ações ----------
+function confirmar(t,texto){ if(t.dataset.ok) return true; t.dataset.ok="1"; t.textContent=texto; return false }
+document.addEventListener("click", e=>{
+  const t=e.target.closest("[data-conta]"); if(!t) return;
+  const acao=t.dataset.conta, id=t.dataset.id, u=cliente();
+  const o=S.pedidos.find(x=>x.id===id && u && x.clienteId===u.id);
+  if(acao==="sairCli"){ S.clienteId=null; persist(); location.hash="#/conta"; route() }
+  else if(acao==="sairAdm"){ setAdm(null); location.hash="#/conta/loja" }
+  else if(acao==="copiar"){ navigator.clipboard?.writeText(id).then(()=>toast("Código copiado"),()=>toast("Não foi possível copiar")) }
+  else if(acao==="favoritar"){
+    if(!u){ toast("Entre na sua conta para favoritar."); location.hash="#/conta"; return }
+    u.favoritos=u.favoritos.includes(id)?u.favoritos.filter(x=>x!==id):[...u.favoritos,id]; persist();
+    t.textContent=u.favoritos.includes(id)?"♥ Nos favoritos":"♡ Favoritar";
+  }
+  else if(acao==="repetir" && o){
+    let faltou=false;
+    o.itens.forEach(i=>{ const p=achar(i.id); const ja=S.carrinho.find(x=>x.id===i.id);
+      const q=p&&p.ativo!==false?Math.min(i.qtd,p.estoque-(ja?.qtd||0)):0;
+      if(q<i.qtd) faltou=true;
+      if(q>0){ if(ja) ja.qtd+=q; else S.carrinho.push({id:i.id,qtd:q}) } });
+    persist(); location.hash="#/carrinho"; toast(faltou?"Alguns itens estão sem estoque.":"Itens no carrinho");
+  }
+  else if(acao==="cancelar" && o){ if(confirmar(t,"Confirmar cancelamento") && ["recebido","pago","separando"].includes(statusDe(o))){ mudarStatus(o,"cancelado"); persist(); route() } }
+  else if(acao==="apagarConta" && u){ if(confirmar(t,"Confirmar exclusão da conta")){ S.usuarios=S.usuarios.filter(x=>x!==u); S.pedidos.forEach(p=>{ if(p.clienteId===u.id) p.clienteId=null }); S.clienteId=null; persist(); location.hash="#/"; toast("Conta excluída") } }
+  else if(acao==="removerAdm" && admin()?.dono){ if(confirmar(t,"Confirmar remoção")){ S.usuarios=S.usuarios.filter(x=>x.id!==id||x.dono); persist(); route() } }
+  else if(acao==="exportar" && admin()){
+    const copia={produtos:S.produtos,pedidos:S.pedidos,clientes:S.usuarios.filter(x=>x.papel==="cliente").map(({salt,hash,...r})=>r)};
+    const l=document.createElement("a"); l.href=URL.createObjectURL(new Blob([JSON.stringify(copia,null,2)],{type:"application/json"})); l.download="alma-axe-copia.json"; l.click(); URL.revokeObjectURL(l.href);
+  }
+});
+async function enviarConta(f){
+  const d=Object.fromEntries(new FormData(f));
+  if(f.id==="cadastro"){ const u=await criarUsuario(d,"cliente"); if(u){ S.clienteId=u.id; persist(); location.hash="#/conta"; route(); toast("Conta criada") } }
+  else if(f.id==="loginCli"){ const u=await autenticar(d,"cliente"); if(!u) return toast("E-mail ou senha incorretos."); S.clienteId=u.id; persist(); location.hash="#/conta"; route() }
+  else if(f.id==="primeiroAdm"){
+    if(S.usuarios.some(u=>u.papel==="admin")) return;
+    if(d.codigo!==CODIGO_LOJA) return toast("Código da loja incorreto.");
+    const u=await criarUsuario(d,"admin"); if(u){ u.dono=true; persist(); setAdm(u.id); location.hash="#/admin"; route() }
+  }
+  else if(f.id==="loginAdm"){ const u=await autenticar(d,"admin"); if(!u) return toast("E-mail ou senha incorretos."); setAdm(u.id); location.hash="#/admin"; route() }
+  else if(f.id==="novoAdm" && admin()?.dono){ if(await criarUsuario(d,"admin")){ route(); toast("Administrador adicionado") } }
+  else if(f.id==="meusDados" && cliente()){ const u=cliente(); if(!d.nome.trim()) return toast("Informe seu nome."); u.nome=d.nome.trim(); u.tel=d.tel.trim(); u.endereco={cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade}; persist(); toast("Dados salvos") }
+  else if(f.id==="trocarSenha" && cliente()){ const u=cliente();
+    if(await cifrar(d.atual,u.salt)!==u.hash) return toast("Senha atual incorreta.");
+    if(d.senha.length<8) return toast("A senha precisa ter 8 caracteres ou mais.");
+    u.hash=await cifrar(d.senha,u.salt); persist(); f.reset(); toast("Senha alterada") }
+  else if(f.id==="devolucao" && cliente()){ const o=S.pedidos.find(x=>x.id===f.dataset.id&&x.clienteId===S.clienteId); if(!o) return; if(!d.motivo.trim()) return toast("Conte o motivo."); o.devolucao={motivo:d.motivo.trim(),data:Date.now()}; persist(); route() }
+  else if(f.id==="atualizarPedido" && admin()){ const o=S.pedidos.find(x=>x.id===f.dataset.id); if(!o) return; o.rastreio=d.rastreio.trim(); o.transportadora=d.transportadora.trim(); mudarStatus(o,d.status); persist(); route(); toast("Pedido atualizado") }
+  else if(f.id==="configLoja" && admin()){ S.loja.whats=d.whats.trim(); persist(); toast("Salvo") }
+}
+
+// ---------- Cadastro de produtos ----------
+let rascunho=[];
 function previaHTML(){
   return rascunho.map((s,i)=>`<div style="position:relative"><img src="${s}" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:8px"><button type="button" class="btn perigo sm" data-foto="${i}" style="position:absolute;top:4px;right:4px;padding:2px 7px">×</button></div>`).join("");
 }
@@ -435,7 +674,7 @@ function renderPrevia(){ const el=$("#previa"); if(el) el.innerHTML=previaHTML()
 function vForm(id){
   const p = id ? achar(id) : null;
   const v = p || {nome:"",categoria:"",preco:"",estoque:1,descricao:"",ativo:true};
-  return `<div class="wrap" style="max-width:720px"><div class="crumb"><a href="#/admin">Gerenciar loja</a> › ${p?"Editar produto":"Novo produto"}</div>
+  return `<div class="wrap" style="max-width:720px"><div class="crumb"><a href="#/admin/produtos">Gerenciar loja</a> › ${p?"Editar produto":"Novo produto"}</div>
   <h1>${p?"Editar produto":"Novo produto"}</h1>
   <form class="box" id="pf" novalidate>
     <label>Nome do produto</label><input name="nome" required value="${esc(v.nome)}">
@@ -446,7 +685,7 @@ function vForm(id){
     <label>Descrição</label><textarea name="descricao" rows="5">${esc(v.descricao)}</textarea>
     <label>Fotos (até 4; a primeira é a capa)</label><input type="file" id="fotos" accept="image/*" multiple>
     <div id="previa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${previaHTML()}</div>
-    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn" type="submit">Salvar produto</button><a class="btn linha" href="#/admin">Cancelar</a></div>
+    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn" type="submit">Salvar produto</button><a class="btn linha" href="#/admin/produtos">Cancelar</a></div>
   </form></div>`;
 }
 function salvarProduto(f, editId){
@@ -462,7 +701,7 @@ function salvarProduto(f, editId){
   else S.produtos.unshift(obj);
   if(!persist()) return;
   toast("Produto salvo na loja");
-  location.hash="#/admin";
+  location.hash="#/admin/produtos";
 }
 
 // ---------- Finalização (prototipo) ----------
@@ -476,15 +715,38 @@ async function finalizar(f){
   const pedido={id:"AA"+Date.now().toString(36).toUpperCase(), data:Date.now(), total,
     itens:itens.map(i=>({id:i.id,nome:i.p.nome,qtd:i.qtd,preco:i.p.preco})),
     cliente:{nome:d.nome,email:d.email,tel:d.tel,cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade},
-    status:"aguardando_pagamento"};
+    status:"recebido", clienteId:cliente()?.id||null, historico:[{status:"recebido",data:Date.now()}]};
   const btn=$("#pagarBtn"); btn.disabled=true;
-  try{ const r=await Pagamento.criar(pedido); pedido.status=r.status; pedido.pagamentoId=r.id; }
+  try{ const r=await Pagamento.criar(pedido); pedido.pagamento=r.status; pedido.pagamentoId=r.id; }
   catch(err){ btn.disabled=false; return toast("Não foi possível processar. Tente novamente.") }
   itens.forEach(i=>i.p.estoque-=i.qtd);
   S.pedidos.push(pedido); S.carrinho=[];
   persist(); renderHeader();
   location.hash="#/obrigado/"+pedido.id;
 }
+
+// ---------- Painel de busca (lupa) ----------
+function sugerirLupa(){
+  const q=$("#lupaQ").value.trim(), t=q.toLowerCase();
+  if(!q){ $("#lupaRes").innerHTML=`<p class="sub">Categorias</p><div class="sugestoes">${CATEGORIAS.map(c=>`<a href="#/categoria/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div>`; return }
+  const achados=ativos().filter(p=>(p.nome+" "+(p.categoria||"")+" "+(p.descricao||"")).toLowerCase().includes(t)).slice(0,20);
+  $("#lupaRes").innerHTML=achados.length
+    ? achados.map(p=>`<a class="achado" href="#/produto/${p.id}"><img src="${p.imagens?.[0]||LOGO_COR}" alt=""><span><strong>${esc(p.nome)}</strong><span class="preco" style="font-size:14px">${BRL(p.preco)}</span></span></a>`).join("")
+    : `<p class="sub">Nenhum produto encontrado.</p>`;
+}
+function fecharLupa(){ $("#lupa").hidden=true; document.body.classList.remove("buscando-aberto"); $("#lupaQ").blur() }
+function abrirLupa(){
+  $("#lupa").hidden=false; document.body.classList.add("buscando-aberto");
+  $("#lupaQ").value=""; sugerirLupa();
+  $("#lupaQ").focus(); // precisa ser no mesmo toque para o teclado do celular abrir
+}
+document.querySelector('.tabbar [data-tab="buscar"]').addEventListener("click", e=>{ e.preventDefault(); abrirLupa() });
+$("#lupaFechar").addEventListener("click", fecharLupa);
+$("#lupaQ").addEventListener("input", sugerirLupa);
+$("#lupaRes").addEventListener("click", e=>{ if(e.target.closest("a")) fecharLupa() });
+$("#lupaForm").addEventListener("submit", ()=>{ const q=$("#lupaQ").value.trim(); fecharLupa(); location.hash="#/busca/"+encodeURIComponent(q) });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"&&!$("#lupa").hidden) fecharLupa() });
+window.addEventListener("hashchange", fecharLupa);
 
 // ---------- Roteamento e eventos ----------
 function route(){
@@ -497,16 +759,20 @@ function route(){
   else if(a==="carrinho") h=vCarrinho();
   else if(a==="checkout") h=vCheckout();
   else if(a==="obrigado") h=vObrigado(b);
+  else if(a==="conta") h=vConta(b,c);
+  else if(a==="admin" && !admin()) h=vAcesso("loja");
   else if(a==="admin" && b==="novo"){ rascunho=[]; h=vForm(null) }
   else if(a==="admin" && b==="editar"){ const p=achar(c); rascunho=p?[...(p.imagens||[])]:[]; h=vForm(p?c:null) }
-  else if(a==="admin") h=vAdmin();
+  else if(a==="admin") h=vAdmin(b,c);
   else h=vHome();
   $("#app").innerHTML=h;
   $("#app").classList.toggle("inicio", !a||a==="buscar");
   document.body.classList.toggle("no-tabs", !!$(".buybar"));
-  const tab={carrinho:"carrinho",checkout:"carrinho",obrigado:"carrinho",admin:"admin",busca:"buscar",buscar:"buscar"}[a]||"inicio";
+  const tab={carrinho:"carrinho",checkout:"carrinho",obrigado:"carrinho",admin:"admin",conta:"admin",busca:"buscar",buscar:"buscar"}[a]||"inicio";
   document.querySelectorAll(".tabbar a").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  document.body.classList.toggle("painel", a==="conta"||a==="admin");
   window.scrollTo(0,0); renderHeader();
+  const aba=$(".subnav a.on"); if(aba){ const n=aba.parentNode; n.scrollLeft=aba.offsetLeft-n.offsetLeft-(n.clientWidth-aba.offsetWidth)/2 }
   if(a==="buscar") $("#buscaForm input").focus();
   const on=$("#cats a.on"); if(on) $("#cats").scrollLeft=on.offsetLeft-($("#cats").clientWidth-on.offsetWidth)/2;
   const g=$(".principal");
@@ -530,16 +796,15 @@ document.addEventListener("click", e=>{
   else if(ds.edit){ location.hash="#/admin/editar/"+ds.edit }
   else if(ds.rm){ if(ds.ok){ S.produtos=S.produtos.filter(x=>x.id!==ds.rm); persist(); route() } else { ds.ok="1"; t.textContent="Confirmar exclusão" } }
   else if(ds.foto!==undefined){ rascunho.splice(+ds.foto,1); renderPrevia() }
-  else if(t.id==="sair"){ adminOk=false; location.hash="#/admin" }
   else if(t.id==="novo"){ location.hash="#/admin/novo" }
 });
 document.addEventListener("submit", async e=>{
   e.preventDefault();
   const f=e.target, [,b,c]=rota();
   if(f.id==="buscaForm"){ location.hash="#/busca/"+encodeURIComponent(new FormData(f).get("q").trim()); return }
-  if(f.id==="login"){ if(new FormData(f).get("s")===ADMIN_SENHA){ adminOk=true; route() } else $("#loginErr").textContent="Senha incorreta."; return }
-  if(f.id==="pf"){ salvarProduto(f, b==="editar"?c:null); return }
-  if(f.id==="form"){ await finalizar(f) }
+  if(f.id==="pf"){ if(admin()) salvarProduto(f, b==="editar"?c:null); return }
+  if(f.id==="form"){ await finalizar(f); return }
+  await enviarConta(f);
 });
 document.addEventListener("change", async e=>{
   if(e.target.id!=="fotos") return;
