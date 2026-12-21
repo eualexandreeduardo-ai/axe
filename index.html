@@ -1363,5 +1363,19 @@ document.addEventListener("click",e=>{
 });
 })();
 </script>
+<style>
+/* Rodapé compacto no celular */
+@media(max-width:700px){
+  footer{padding:24px 0 18px;font-size:12px;line-height:1.5;border-radius:24px 24px 0 0}
+  footer .wrap{padding:0 18px}
+  footer img{height:84px;margin-bottom:12px}
+  footer .rod-links{display:block;margin:16px 0 0;padding:0}
+  footer .rod-links div{padding:12px 0;border-top:1px solid rgba(189,134,40,.25);display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  footer .rod-links h3{width:100%;font-size:12px;margin:0}
+  footer .rod-links button{margin:0;padding:8px 12px;min-height:36px;font-size:12px;border:1px solid rgba(250,246,240,.18);border-radius:999px;background:rgba(255,255,255,.06)}
+  footer .rod-links button:active{background:rgba(189,134,40,.35)}
+  .rod{padding:20px 18px;font-size:13px}.rod h2{font-size:18px}.rod h3{font-size:14px}
+}
+</style>
 </body>
 </html>
