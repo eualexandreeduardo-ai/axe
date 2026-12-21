@@ -1318,5 +1318,50 @@ const ajustar=()=>document.body.classList.toggle("sem-busca",["carrinho","checko
 window.addEventListener("hashchange",ajustar); ajustar();
 })();
 </script>
+<!-- ===== Rodapé com informações em pop-up ===== -->
+<style>
+.rod-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;max-width:720px;margin:22px auto 6px;padding-top:20px;border-top:1px solid rgba(189,134,40,.4)}
+.rod-links h3{margin:0 0 4px;font-size:14px;color:var(--ouro)}
+.rod-links button{display:block;margin:0 auto;background:none;border:0;color:var(--creme);font:inherit;padding:8px;cursor:pointer}
+.rod-links button:hover{text-decoration:underline}
+.rod{width:min(520px,calc(100vw - 28px));max-height:80vh;border:0;border-top:5px solid var(--ouro);border-radius:20px;padding:22px;background:var(--creme);color:var(--texto);text-align:left;line-height:1.6;font-size:14px}
+.rod::backdrop{background:rgba(40,0,34,.6);backdrop-filter:blur(3px)}
+.rod h2{font-size:20px}.rod h3{font-size:15px;color:var(--roxo);margin:14px 0 2px}.rod p{margin:0 0 8px}
+.rod .btn{width:100%;margin-top:10px;text-align:center}
+</style>
+<dialog class="rod" id="rod" aria-labelledby="rodT"><h2 id="rodT"></h2><div id="rodC"></div><button type="button" class="btn" data-rp="fechar">Fechar</button></dialog>
+<script>
+(()=>{
+/* PREENCHA com os dados reais da loja */
+const EMAIL="", WHATS="";
+const h=(t,p)=>`<h3>${t}</h3><p>${p}</p>`;
+const PAG={
+ chamado:["Abrir chamado"],
+ email:["Suporte por e-mail",()=>EMAIL?`<p>Escreva para <strong>${EMAIL}</strong> com seu nome e o número do pedido.</p><a class="btn" href="mailto:${EMAIL}">Escrever e-mail</a>`:`<p>O e-mail de atendimento ainda será divulgado. Por enquanto, use o chamado no botão de suporte.</p>`],
+ contato:["Contato",()=>{ const w=WHATS||S.loja.whats; return (w?`<a class="btn" href="${zap(w)}" target="_blank" rel="noopener">Conversar no WhatsApp</a>`:"")+(EMAIL?`<p>E-mail: ${EMAIL}</p>`:"")+`<p>Você também pode abrir um chamado pelo botão de suporte.</p>` }],
+ faq:["Perguntas frequentes",()=>h("Como acompanho meu pedido?","Entre em Meu Espaço e abra o pedido.")+h("Preciso de conta para pedir suporte?","Sim, o chamado é aberto com a sua conta de cliente.")+h("Posso desistir da compra?","Sim, em até 7 dias corridos após o recebimento.")],
+ entrega:["Entrega",()=>`<p>O prazo e o valor do envio dependem do seu endereço e do produto, e são informados pela loja.</p><p>Quando houver código de rastreio, ele aparece no pedido, em Meu Espaço.</p><p>Confira o endereço antes de finalizar e verifique a embalagem ao receber.</p>`],
+ trocas:["Trocas e devoluções",()=>h("Arrependimento","Em compras pela internet, você pode desistir em até 7 dias corridos após o recebimento, com reembolso dos valores pagos (art. 49 do Código de Defesa do Consumidor).")+h("Defeito","Reclame em até 30 dias para produtos não duráveis e 90 dias para duráveis.")+h("Como pedir","Abra um chamado informando o pedido e o motivo.")],
+ sobre:["Sobre a Alma & Axé",()=>`<p>A Alma & Axé nasce para celebrar o seu tempo, respeitar os seus ciclos e valorizar a conexão com aquilo que te guia.</p>`],
+ termos:["Termos de uso",()=>h("Conta","Informe dados verdadeiros e mantenha sua senha em segredo.")+h("Produtos e preços","Disponibilidade depende do estoque. Fotos podem ter pequenas variações de cor e acabamento, especialmente em peças artesanais.")+h("Uso dos produtos","Artigos religiosos e espirituais não prometem resultados e não substituem orientação médica, psicológica, jurídica ou financeira. Use velas e incensos com segurança.")+h("Direitos","Estes termos não limitam os direitos previstos no Código de Defesa do Consumidor.")],
+ privacidade:["Privacidade",()=>h("Dados usados","Nome, e-mail, telefone, endereço, pedidos e chamados, para atender e entregar suas compras.")+h("Onde ficam","Nesta versão do site, ficam salvos no seu próprio navegador.")+h("Seus direitos","Pela LGPD, você pode pedir acesso, correção ou exclusão dos seus dados pelo atendimento.")]
+};
+const b=(k)=>`<button type="button" data-rp="${k}">${PAG[k][0]}</button>`;
+document.querySelector("footer .wrap").insertAdjacentHTML("beforeend",`<nav class="rod-links" aria-label="Informações da loja">
+<div><h3>Atendimento</h3>${["chamado","email","contato","faq"].map(b).join("")}</div>
+<div><h3>Compras</h3>${["entrega","trocas"].map(b).join("")}</div>
+<div><h3>A loja</h3>${["sobre","termos","privacidade"].map(b).join("")}</div></nav>`);
+const d=document.getElementById("rod");
+document.addEventListener("click",e=>{
+  const k=e.target.closest("[data-rp]")?.dataset.rp;
+  if(!k){ if(e.target===d) d.close(); return }
+  if(k==="fechar") return d.close();
+  if(k==="chamado"){ e.stopPropagation(); if(!document.getElementById("sx").classList.contains("aberto")) document.querySelector(".sx-fab").click(); return }
+  document.getElementById("rodT").textContent=PAG[k][0];
+  document.getElementById("rodC").innerHTML=PAG[k][1]();
+  d.showModal(); d.scrollTop=0;
+});
+})();
+</script>
 </body>
 </html>
