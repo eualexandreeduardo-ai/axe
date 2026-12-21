@@ -296,6 +296,19 @@ body.painel nav.cats{display:none}
 @media(prefers-reduced-motion:reduce){.lupa,.lupa.saindo,#lupaRes.anima>*,#lupaRes.anima .cats-grade a{animation:none}}
 body.buscando-aberto{overflow:hidden}
 </style>
+<style>
+/* Cabeçalho no celular: logo maior e nova busca */
+@media(max-width:700px){
+  header .top{gap:14px;padding:calc(18px + env(safe-area-inset-top)) 18px 18px;background:radial-gradient(90% 75% at 50% 25%,rgba(189,134,40,.3),transparent 70%),var(--roxo)}
+  header .brand img{height:96px;width:auto;max-width:82vw;object-fit:contain}
+  header .search{position:relative;align-items:center;height:54px;padding:5px 5px 5px 16px;background:#fff;border:1px solid var(--ouro);box-shadow:0 8px 22px rgba(30,0,25,.3)}
+  header .search::before{content:"";flex:none;width:20px;height:20px;background:var(--roxo);-webkit-mask:var(--lupa) center/contain no-repeat;mask:var(--lupa) center/contain no-repeat}
+  header .search input{text-align:left;padding:0 10px;min-height:42px;border-radius:0;font-size:16px}
+  header .search button{flex:none;width:42px;height:42px;min-height:42px;border-radius:50%;font-size:0;position:relative}
+  header .search button::after{content:"";position:absolute;inset:11px;background:var(--roxo);-webkit-mask:var(--seta) center/contain no-repeat;mask:var(--seta) center/contain no-repeat}
+  header .search{--lupa:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");--seta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E")}
+}
+</style>
 </head>
 <body>
 <div class="brand-intro" aria-label="Alma &amp; Axé" role="img">
@@ -303,7 +316,7 @@ body.buscando-aberto{overflow:hidden}
 </div>
 <header>
   <div class="wrap top">
-    <a class="brand" href="#/"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></a>
+    <a class="brand" href="#/"><picture><source media="(max-width:700px)" srcset="assets/logo-branco.png"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></picture></a>
     <form class="search" id="buscaForm"><input name="q" placeholder="Buscar produtos" aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
     <div class="acoes"><a class="painel" href="#/conta">Meu Espaço</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
   </div>
