@@ -236,6 +236,14 @@ body.painel nav.cats{display:none}
 .google .largo{margin-top:6px}.google{display:flex;justify-content:center;min-height:44px}
 .ou{color:var(--cinza);font-size:12px;margin:14px 0 0}
 .codigo{font-size:22px;letter-spacing:.08em;color:var(--roxo);user-select:all}
+.senha{position:relative}
+.senha input{padding:10px 82px;min-height:48px}
+.senha input::-ms-reveal{display:none}
+.senha button{position:absolute;right:4px;top:0;bottom:0;background:none;border:0;padding:0 10px;color:var(--roxo);font-size:12px;font-weight:700;cursor:pointer}
+.fone{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fone select,.fone input{min-width:0;min-height:48px;text-align-last:center}
+.fone select[name=ddi]:has(+[hidden]),.fone input{grid-column:1/-1}
+.fone [hidden]{display:none}
 .elo{background:none;border:0;padding:8px;color:var(--roxo);font-weight:700;text-decoration:underline;cursor:pointer}
 
 /* ===== Painel de busca ===== */
@@ -429,7 +437,7 @@ function vCheckout(){
   if(!itens.length) return `<div class="wrap vazio-msg"><p>Seu carrinho está vazio.</p><a class="btn" href="#/">Voltar à loja</a></div>`;
   const total=itens.reduce((a,i)=>a+i.p.preco*i.qtd,0);
   const auto={nome:"name",email:"email",tel:"tel",cep:"postal-code",endereco:"street-address",bairro:"address-level3",cidade:"address-level2"};
-  const u=cliente(), pre=u?{nome:u.nome,email:u.email,tel:u.tel,...u.endereco}:{};
+  const u=cliente(), pre=u?{nome:u.nomeCompleto||"",email:u.email,tel:u.tel,...u.endereco}:{};
   const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${n==="tel"?"tel":t}" autocomplete="${auto[n]}" value="${esc(pre[n]||"")}" ${n==="cep"?'inputmode="numeric"':''} required></div>`;
   return `<div class="wrap"><h1>Finalizar compra</h1><div class="prod">
     <form class="box" id="form" novalidate>
@@ -469,7 +477,7 @@ let admId = lerAdm();
 const admin = () => { const u=usuario(admId); return u&&u.papel==="admin"?u:null };
 function setAdm(id){ admId=id; try{ id?sessionStorage.setItem("alma-axe-adm",id):sessionStorage.removeItem("alma-axe-adm") }catch(e){} }
 const data = t => new Date(t).toLocaleDateString("pt-BR");
-const zap = n => { const d=String(n||"").replace(/\D/g,""); return d ? "https://wa.me/"+(d.length<=11?"55":"")+d : "" };
+const zap = n => { const d=String(n||"").replace(/\D/g,""); return d ? "https://wa.me/"+(d.length<=11&&!String(n).startsWith("+")?"55":"")+d : "" };
 async function cifrar(senha, sal){
   const b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sal+":"+senha));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
@@ -499,7 +507,7 @@ async function autenticar(d, papel){
   const senha=u.porCodigo?String(d.senha||"").trim().toUpperCase():d.senha;
   return await cifrar(senha,u.salt)===u.hash ? u : null;
 }
-const digitos = v => String(v||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+const digitos = v => { const t=String(v||"").trim(), n=t.replace(/\D/g,""); return t.startsWith("+")&&!n.startsWith("55") ? "+"+n : n.replace(/^55(?=\d{10,11}$)/,"") };
 
 // ---------- Código de acesso da equipe ----------
 let codigoNovo=null; // mostrado uma única vez à conta principal
@@ -536,6 +544,36 @@ function prepararGoogle(){
   const sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.onload=desenhar; document.head.appendChild(sc);
 }
 
+// ---------- Senha com "Mostrar" e telefone com país + DDD ----------
+const campoSenha=(n,l,auto="new-password",extra="")=>`<label>${l}</label><div class="senha"><input name="${n}" type="password" autocomplete="${auto}" autocapitalize="none" ${extra}><button type="button" data-olho aria-label="Mostrar senha" aria-pressed="false">Mostrar</button></div>`;
+const PAISES=[["55","Brasil"],["351","Portugal"],["1","EUA / Canadá"],["54","Argentina"],["598","Uruguai"],["595","Paraguai"],["56","Chile"],["34","Espanha"],["33","França"],["39","Itália"],["49","Alemanha"],["44","Reino Unido"],["41","Suíça"],["81","Japão"],["244","Angola"],["258","Moçambique"]];
+const DDDS="11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99".split(" ");
+function campoTel(tel=""){
+  let ddi="55", ddd="", num=String(tel);
+  const fora=num.match(/^\+(\d+)\s+(.*)$/);
+  if(fora){ ddi=fora[1]; num=fora[2] } else { const d=digitos(num); if(d.length>=10){ ddd=d.slice(0,2); num=d.slice(2) } else num=d }
+  return `<label>WhatsApp</label><div class="fone">
+    <select name="ddi" aria-label="País">${PAISES.map(([c,n])=>`<option value="${c}" ${c===ddi?"selected":""}>${n} +${c}</option>`).join("")}</select>
+    <select name="ddd" aria-label="DDD" ${ddi!=="55"?"hidden":""}><option value="">DDD</option>${DDDS.map(x=>`<option ${x===ddd?"selected":""}>${x}</option>`).join("")}</select>
+    <input name="numero" type="tel" inputmode="numeric" autocomplete="tel-national" aria-label="Número" placeholder="Número" value="${esc(num)}"></div>`;
+}
+// Retorna o telefone montado, "" se vazio, ou null se estiver incompleto.
+function lerTel(d){
+  const n=String(d.numero||"").replace(/\D/g,"");
+  if(!n) return "";
+  if(d.ddi==="55") return d.ddd && (n.length===8||n.length===9) ? d.ddd+n : null;
+  return n.length>=6 && n.length<=12 ? "+"+d.ddi+" "+n : null;
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-olho]"); if(!b) return;
+  const i=b.previousElementSibling, ver=i.type==="password";
+  i.type=ver?"text":"password"; b.textContent=ver?"Ocultar":"Mostrar";
+  b.setAttribute("aria-pressed",ver); b.setAttribute("aria-label",ver?"Ocultar senha":"Mostrar senha");
+});
+document.addEventListener("change", e=>{
+  if(e.target.name==="ddi") e.target.form.querySelector('[name="ddd"]').hidden=e.target.value!=="55";
+});
+
 // ---------- Telas de acesso ----------
 const inp=(n,l,t="text",v="",extra="")=>`<label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${extra}>`;
 const abas=(itens,ativo)=>`<div class="subnav">${itens.map(([h,l,k])=>`<a href="${h}" class="${k===ativo?'on':''}">${l}</a>`).join("")}</div>`;
@@ -544,13 +582,13 @@ function vAcesso(modo){
   const google=`<div id="googleBtn" class="google">${GOOGLE_CLIENT_ID?"":`<button type="button" class="btn linha largo" data-conta="googleEmBreve"><b aria-hidden="true">G</b>&nbsp; Continuar com Google</button>`}</div><p class="ou">ou</p>`;
   let form;
   if(equipe) form=`<form class="box" id="loginAdm" novalidate><p class="sub">Acesso exclusivo para pessoas autorizadas pela loja.</p>
-    ${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Código de acesso ou senha","password","",'autocomplete="current-password" autocapitalize="characters"')}
+    ${inp("email","E-mail","email","",'autocomplete="email"')}${campoSenha("senha","Código de acesso ou senha","current-password")}
     <button class="btn largo">Entrar</button></form>`;
   else if(criar) form=`<form class="box" id="cadastro" novalidate>${google}
-    ${inp("nome","Nome completo","text","",'autocomplete="name"')}${inp("email","E-mail (Gmail, Outlook, iCloud...)","email","",'autocomplete="email"')}${inp("tel","WhatsApp com DDD","tel","",'autocomplete="tel"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
+    ${inp("nome","Como gostaria de ser chamado(a)?","text","",'autocomplete="nickname"')}${inp("email","E-mail (Gmail, Outlook, iCloud...)","email","",'autocomplete="email"')}${campoTel()}${campoSenha("senha","Crie uma senha (mínimo 8)")}${campoSenha("senha2","Confirme a senha")}
     <button class="btn largo">Criar minha conta</button><p class="sub"><a href="#/conta">Já tenho conta</a></p></form>`;
   else form=`<form class="box" id="loginCli" novalidate>${google}
-    ${inp("email","E-mail ou WhatsApp","text","",'autocomplete="username" autocapitalize="none"')}${inp("senha","Senha","password","",'autocomplete="current-password"')}
+    ${inp("email","E-mail ou WhatsApp","text","",'autocomplete="username" autocapitalize="none"')}${campoSenha("senha","Senha","current-password")}
     <button class="btn largo">Entrar</button><a class="btn linha largo" href="#/conta/criar">Criar conta</a></form>`;
   return `<div class="wrap estreito"><h1>${equipe?"Equipe autorizada":"Meu Espaço"}</h1>
     ${abas([["#/conta","Sou cliente","cli"],["#/conta/loja","Equipe autorizada","loja"]], equipe?"loja":"cli")}${form}</div>`;
@@ -559,7 +597,7 @@ function vAcesso(modo){
 function vDono(){
   if(S.usuarios.some(u=>u.papel==="admin")) return vAcesso("loja");
   return `<div class="wrap estreito"><h1>Conta principal</h1><form class="box" id="primeiroAdm" novalidate>
-    ${inp("codigo","Código da loja","password")}${inp("nome","Seu nome","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
+    ${inp("codigo","Código da loja","password")}${inp("nome","Seu nome","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${campoSenha("senha","Crie uma senha (mínimo 8)")}${campoSenha("senha2","Confirme a senha")}
     <button class="btn largo">Criar conta principal</button></form></div>`;
 }
 
@@ -610,16 +648,16 @@ function vConta(sec,id){
     corpo=favs.length?`<div class="grid">${favs.map(p=>`<a class="card" href="#/produto/${p.id}">${thumb(p)}<div class="info"><div class="nome">${esc(p.nome)}</div><div class="preco">${BRL(p.preco)}</div></div></a>`).join("")}</div>`:`<p class="vazio-msg">Toque em “Favoritar” em um produto para guardá-lo aqui.</p>`;
   } else if(sec==="dados"){
     const e=u.endereco||{};
-    corpo=`<form class="box" id="meusDados" novalidate>${inp("nome","Nome completo","text",u.nome)}${inp("tel","WhatsApp","tel",u.tel)}
+    corpo=`<form class="box" id="meusDados" novalidate>${inp("nome","Como gostaria de ser chamado(a)?","text",u.nome)}${campoTel(u.tel)}
       <h2>Endereço de entrega</h2>${inp("cep","CEP","text",e.cep||"",'inputmode="numeric"')}${inp("endereco","Endereço","text",e.endereco||"")}${inp("bairro","Bairro","text",e.bairro||"")}${inp("cidade","Cidade / UF","text",e.cidade||"")}
       <button class="btn largo">Salvar</button></form>
-      ${u.hash?`<form class="box" id="trocarSenha" novalidate><h2>Alterar senha</h2>${inp("atual","Senha atual","password")}${inp("senha","Nova senha","password")}<button class="btn linha largo">Alterar senha</button></form>`:""}
+      ${u.hash?`<form class="box" id="trocarSenha" novalidate><h2>Alterar senha</h2>${campoSenha("atual","Senha atual","current-password")}${campoSenha("senha","Nova senha (mínimo 8)")}${campoSenha("senha2","Confirme a nova senha")}<button class="btn linha largo">Alterar senha</button></form>`:""}
       <div class="pilha"><button class="btn linha" data-conta="sairCli">Sair da conta</button><button class="btn perigo" data-conta="apagarConta">Excluir minha conta</button></div>`;
   } else {
     const lista=meus.filter(o=>(statusDe(o)==="cancelado")===(sec==="cancelados"));
     corpo=lista.length?lista.map(o=>cartaoPedido(o,"#/conta/pedido")).join(""):`<div class="vazio-msg"><p>${sec==="cancelados"?"Nenhum pedido cancelado.":"Você ainda não fez pedidos."}</p>${sec==="pedidos"?'<a class="btn" href="#/">Ver produtos</a>':""}</div>`;
   }
-  return `<div class="wrap medio"><h1>Olá, ${esc(u.nome.split(" ")[0])}</h1>${nav}${corpo}</div>`;
+  return `<div class="wrap medio"><h1>Olá, ${esc(u.nome)}</h1>${nav}${corpo}</div>`;
 }
 
 // ---------- Administração ----------
@@ -709,6 +747,14 @@ document.addEventListener("click", e=>{
 });
 async function enviarConta(f){
   const d=Object.fromEntries(new FormData(f));
+  if(["cadastro","primeiroAdm","trocarSenha"].includes(f.id)){
+    if(!d.senha2) return toast("Confirme a senha.");
+    if(d.senha!==d.senha2) return toast("As senhas não são iguais.");
+  }
+  if(f.id==="cadastro"||f.id==="meusDados"){
+    d.tel=lerTel(d);
+    if(d.tel===null || (f.id==="cadastro"&&!d.tel)) return toast("Confira o DDD e o número do WhatsApp.");
+  }
   if(f.id==="cadastro"){ const u=await criarUsuario(d,"cliente"); if(u){ S.clienteId=u.id; persist(); location.hash="#/conta"; route(); toast("Conta criada") } }
   else if(f.id==="loginCli"){ const u=await autenticar(d,"cliente"); if(!u) return toast("E-mail ou senha incorretos."); S.clienteId=u.id; persist(); location.hash="#/conta"; route() }
   else if(f.id==="primeiroAdm"){
@@ -719,7 +765,7 @@ async function enviarConta(f){
   else if(f.id==="loginAdm"){ const u=await autenticar(d,"admin"); if(!u) return toast("E-mail ou senha incorretos."); setAdm(u.id); location.hash="#/admin"; route() }
   else if(f.id==="novoAdm" && admin()?.dono){
     const u=await criarUsuario({...d,senha:gerarCodigo()},"admin"); if(u){ await darCodigo(u); route(); toast("Pessoa autorizada") } }
-  else if(f.id==="meusDados" && cliente()){ const u=cliente(); if(!d.nome.trim()) return toast("Informe seu nome."); u.nome=d.nome.trim(); u.tel=d.tel.trim(); u.endereco={cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade}; persist(); toast("Dados salvos") }
+  else if(f.id==="meusDados" && cliente()){ const u=cliente(); if(!d.nome.trim()) return toast("Diga como gostaria de ser chamado(a)."); u.nome=d.nome.trim(); u.tel=d.tel; u.endereco={cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade}; persist(); toast("Dados salvos") }
   else if(f.id==="trocarSenha" && cliente()){ const u=cliente();
     if(await cifrar(d.atual,u.salt)!==u.hash) return toast("Senha atual incorreta.");
     if(d.senha.length<8) return toast("A senha precisa ter 8 caracteres ou mais.");
@@ -784,6 +830,7 @@ async function finalizar(f){
   try{ const r=await Pagamento.criar(pedido); pedido.pagamento=r.status; pedido.pagamentoId=r.id; }
   catch(err){ btn.disabled=false; return toast("Não foi possível processar. Tente novamente.") }
   itens.forEach(i=>i.p.estoque-=i.qtd);
+  if(cliente()) cliente().nomeCompleto=d.nome.trim();
   S.pedidos.push(pedido); S.carrinho=[];
   persist(); renderHeader();
   location.hash="#/obrigado/"+pedido.id;
