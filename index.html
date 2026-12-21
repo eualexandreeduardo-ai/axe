@@ -233,6 +233,9 @@ body.painel nav.cats{display:none}
 .tempo li::before{content:"";position:absolute;top:4px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;border:2px solid #cdbfb4;background:#fff}
 .tempo li.feito{color:var(--roxo);font-weight:700}
 .tempo li.feito::before{background:var(--ouro);border-color:var(--ouro)}
+.google .largo{margin-top:6px}.google{display:flex;justify-content:center;min-height:44px}
+.ou{color:var(--cinza);font-size:12px;margin:14px 0 0}
+.codigo{font-size:22px;letter-spacing:.08em;color:var(--roxo);user-select:all}
 .elo{background:none;border:0;padding:8px;color:var(--roxo);font-weight:700;text-decoration:underline;cursor:pointer}
 
 /* ===== Painel de busca ===== */
@@ -287,6 +290,9 @@ body.buscando-aberto{overflow:hidden}
 const LOGO_COR = "assets/logo-colorido-sem-fundo.png";
 const LOGO_BR = "assets/logo-branco.png";
 const CATEGORIAS = ["Velas e Incensos","Banhos e Essências","Joias e Amuletos","Baralhos e Oráculos","Vestuário","Kits e Presentes","Decoração","Livros e Artigos","Outros"];
+// Para ativar "Continuar com Google": crie um ID de cliente OAuth (Aplicativo da Web) no Google Cloud,
+// autorize o endereço do site e cole o ID entre as aspas.
+const GOOGLE_CLIENT_ID = "";
 const STORE_KEY = "alma-axe-loja-v1";
 const CODIGO_LOJA = "alma2026"; // PROTÓTIPO: só libera a criação da conta principal; trocar por login real (backend)
 
@@ -474,6 +480,11 @@ async function criarUsuario(d, papel){
   if(!/^\S+@\S+\.\S+$/.test(email)) return toast("Confira o e-mail.");
   if(String(d.senha||"").length<8) return toast("A senha precisa ter 8 caracteres ou mais.");
   if(S.usuarios.some(u=>u.papel===papel&&u.email===email)) return toast("Já existe uma conta com este e-mail.");
+  const tel=digitos(d.tel);
+  if(papel==="cliente"){
+    if(tel.length<10) return toast("Informe seu WhatsApp com DDD.");
+    if(S.usuarios.some(u=>u.papel==="cliente"&&digitos(u.tel)===tel)) return toast("Já existe uma conta com este WhatsApp.");
+  }
   const salt=uid();
   const u={id:uid(),papel,nome,email,tel:String(d.tel||"").trim(),salt,hash:await cifrar(d.senha,salt),favoritos:[],endereco:{},criado:Date.now()};
   S.usuarios.push(u);
@@ -481,28 +492,75 @@ async function criarUsuario(d, papel){
   return u;
 }
 async function autenticar(d, papel){
-  const email=String(d.email||"").trim().toLowerCase();
-  const u=S.usuarios.find(x=>x.papel===papel&&x.email===email);
-  return u && await cifrar(d.senha,u.salt)===u.hash ? u : null;
+  const login=String(d.email||"").trim().toLowerCase();
+  const fone=papel==="cliente"&&!login.includes("@")?digitos(login):"";
+  const u=S.usuarios.find(x=>x.papel===papel&&(x.email===login||(fone.length>=10&&digitos(x.tel)===fone)));
+  if(!u||!u.hash) return null;
+  const senha=u.porCodigo?String(d.senha||"").trim().toUpperCase():d.senha;
+  return await cifrar(senha,u.salt)===u.hash ? u : null;
+}
+const digitos = v => String(v||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+
+// ---------- Código de acesso da equipe ----------
+let codigoNovo=null; // mostrado uma única vez à conta principal
+function gerarCodigo(){
+  const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const c=[...crypto.getRandomValues(new Uint8Array(8))].map(n=>abc[n%abc.length]).join("");
+  return "AXE-"+c.slice(0,4)+"-"+c.slice(4);
+}
+async function darCodigo(u){
+  const codigo=gerarCodigo();
+  u.salt=uid(); u.hash=await cifrar(codigo,u.salt); u.porCodigo=true; persist();
+  codigoNovo={id:u.id,codigo};
+}
+
+// ---------- Entrar com Google ----------
+function entrarGoogle(resposta){
+  let g;
+  try{
+    const parte=resposta.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    g=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parte),c=>c.charCodeAt(0))));
+  }catch(e){ return toast("Não foi possível entrar com o Google.") }
+  if(g.aud!==GOOGLE_CLIENT_ID || !g.email_verified || g.exp*1000<Date.now()) return toast("Não foi possível entrar com o Google.");
+  const email=g.email.toLowerCase();
+  let u=S.usuarios.find(x=>x.papel==="cliente"&&x.email===email);
+  if(!u){ u={id:uid(),papel:"cliente",nome:g.name||email,email,tel:"",favoritos:[],endereco:{},criado:Date.now()}; S.usuarios.push(u) }
+  S.clienteId=u.id; persist(); location.hash="#/conta"; route();
+}
+function prepararGoogle(){
+  const alvo=$("#googleBtn"); if(!alvo||!GOOGLE_CLIENT_ID) return;
+  const desenhar=()=>{ const el=$("#googleBtn"); if(!el) return;
+    google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:entrarGoogle});
+    el.innerHTML=""; google.accounts.id.renderButton(el,{theme:"outline",size:"large",shape:"pill",text:"continue_with",locale:"pt-BR",width:Math.min(el.clientWidth,360)}) };
+  if(window.google?.accounts) return desenhar();
+  const sc=document.createElement("script"); sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.onload=desenhar; document.head.appendChild(sc);
 }
 
 // ---------- Telas de acesso ----------
 const inp=(n,l,t="text",v="",extra="")=>`<label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${extra}>`;
 const abas=(itens,ativo)=>`<div class="subnav">${itens.map(([h,l,k])=>`<a href="${h}" class="${k===ativo?'on':''}">${l}</a>`).join("")}</div>`;
 function vAcesso(modo){
-  const loja=modo==="loja", criar=modo==="criar", semAdm=!S.usuarios.some(u=>u.papel==="admin");
+  const equipe=modo==="loja", criar=modo==="criar";
+  const google=`<div id="googleBtn" class="google">${GOOGLE_CLIENT_ID?"":`<button type="button" class="btn linha largo" data-conta="googleEmBreve"><b aria-hidden="true">G</b>&nbsp; Continuar com Google</button>`}</div><p class="ou">ou</p>`;
   let form;
-  if(loja && semAdm) form=`<form class="box" id="primeiroAdm" novalidate><p class="sub">Primeiro acesso: crie a conta principal da loja.</p>
-    ${inp("codigo","Código da loja","password")}${inp("nome","Seu nome","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Crie uma senha","password","",'autocomplete="new-password"')}
-    <button class="btn largo">Criar conta da loja</button></form>`;
-  else if(criar) form=`<form class="box" id="cadastro" novalidate>
-    ${inp("nome","Nome completo","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("tel","WhatsApp","tel","",'autocomplete="tel"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
+  if(equipe) form=`<form class="box" id="loginAdm" novalidate><p class="sub">Acesso exclusivo para pessoas autorizadas pela loja.</p>
+    ${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Código de acesso ou senha","password","",'autocomplete="current-password" autocapitalize="characters"')}
+    <button class="btn largo">Entrar</button></form>`;
+  else if(criar) form=`<form class="box" id="cadastro" novalidate>${google}
+    ${inp("nome","Nome completo","text","",'autocomplete="name"')}${inp("email","E-mail (Gmail, Outlook, iCloud...)","email","",'autocomplete="email"')}${inp("tel","WhatsApp com DDD","tel","",'autocomplete="tel"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
     <button class="btn largo">Criar minha conta</button><p class="sub"><a href="#/conta">Já tenho conta</a></p></form>`;
-  else form=`<form class="box" id="${loja?'loginAdm':'loginCli'}" novalidate>
-    ${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Senha","password","",'autocomplete="current-password"')}
-    <button class="btn largo">Entrar</button>${loja?"":'<a class="btn linha largo" href="#/conta/criar">Criar conta</a>'}</form>`;
-  return `<div class="wrap estreito"><h1>${loja?"Administração da loja":"Meu Espaço"}</h1>
-    ${abas([["#/conta","Sou cliente","cli"],["#/conta/loja","Sou da loja","loja"]], loja?"loja":"cli")}${form}</div>`;
+  else form=`<form class="box" id="loginCli" novalidate>${google}
+    ${inp("email","E-mail ou WhatsApp","text","",'autocomplete="username" autocapitalize="none"')}${inp("senha","Senha","password","",'autocomplete="current-password"')}
+    <button class="btn largo">Entrar</button><a class="btn linha largo" href="#/conta/criar">Criar conta</a></form>`;
+  return `<div class="wrap estreito"><h1>${equipe?"Equipe autorizada":"Meu Espaço"}</h1>
+    ${abas([["#/conta","Sou cliente","cli"],["#/conta/loja","Equipe autorizada","loja"]], equipe?"loja":"cli")}${form}</div>`;
+}
+// Criação da conta principal: endereço reservado (#/dono), fora dos menus.
+function vDono(){
+  if(S.usuarios.some(u=>u.papel==="admin")) return vAcesso("loja");
+  return `<div class="wrap estreito"><h1>Conta principal</h1><form class="box" id="primeiroAdm" novalidate>
+    ${inp("codigo","Código da loja","password")}${inp("nome","Seu nome","text","",'autocomplete="name"')}${inp("email","E-mail","email","",'autocomplete="email"')}${inp("senha","Crie uma senha (mínimo 8)","password","",'autocomplete="new-password"')}
+    <button class="btn largo">Criar conta principal</button></form></div>`;
 }
 
 // ---------- Pedidos (cliente e loja) ----------
@@ -555,7 +613,7 @@ function vConta(sec,id){
     corpo=`<form class="box" id="meusDados" novalidate>${inp("nome","Nome completo","text",u.nome)}${inp("tel","WhatsApp","tel",u.tel)}
       <h2>Endereço de entrega</h2>${inp("cep","CEP","text",e.cep||"",'inputmode="numeric"')}${inp("endereco","Endereço","text",e.endereco||"")}${inp("bairro","Bairro","text",e.bairro||"")}${inp("cidade","Cidade / UF","text",e.cidade||"")}
       <button class="btn largo">Salvar</button></form>
-      <form class="box" id="trocarSenha" novalidate><h2>Alterar senha</h2>${inp("atual","Senha atual","password")}${inp("senha","Nova senha","password")}<button class="btn linha largo">Alterar senha</button></form>
+      ${u.hash?`<form class="box" id="trocarSenha" novalidate><h2>Alterar senha</h2>${inp("atual","Senha atual","password")}${inp("senha","Nova senha","password")}<button class="btn linha largo">Alterar senha</button></form>`:""}
       <div class="pilha"><button class="btn linha" data-conta="sairCli">Sair da conta</button><button class="btn perigo" data-conta="apagarConta">Excluir minha conta</button></div>`;
   } else {
     const lista=meus.filter(o=>(statusDe(o)==="cancelado")===(sec==="cancelados"));
@@ -605,8 +663,11 @@ function vAdmin(sec,id){
     const u=clientes.find(x=>x.id===id), e=u?.endereco||{};
     c=!u?`<p class="sub">Cliente não encontrado.</p>`:`<div class="box"><h2>${esc(u.nome)}</h2><p>${esc(u.email)}<br>${esc(u.tel)}<br><span class="sub">Cliente desde ${data(u.criado)}</span></p>${e.endereco?`<p>${esc(e.endereco)}<br>${esc(e.bairro)} · ${esc(e.cidade)} · ${esc(e.cep)}</p>`:""}${zap(u.tel)?`<a class="btn linha sm" target="_blank" rel="noopener" href="${zap(u.tel)}">Chamar no WhatsApp</a>`:""}</div>${lista(S.pedidos.filter(o=>o.clienteId===u.id))}`;
   } else if(sec==="equipe"){
-    c=`${S.usuarios.filter(u=>u.papel==="admin").map(u=>`<div class="box pedido"><strong>${esc(u.nome)}</strong><span class="sub">${esc(u.email)} · ${u.dono?"Conta principal":"Administrador"}</span>${a.dono&&!u.dono?`<button class="btn perigo sm" data-conta="removerAdm" data-id="${u.id}">Remover</button>`:""}</div>`).join("")}
-      ${a.dono?`<form class="box" id="novoAdm" novalidate><h2>Adicionar administrador</h2>${inp("nome","Nome")}${inp("email","E-mail","email")}${inp("senha","Senha provisória (mínimo 8)","password","",'autocomplete="new-password"')}<button class="btn largo">Adicionar</button></form>`:`<p class="sub">Só a conta principal adiciona ou remove administradores.</p>`}`;
+    const novo=codigoNovo&&usuario(codigoNovo.id);
+    c=`${a.dono&&novo?`<div class="box pedido"><span class="sub">Código de acesso de ${esc(novo.nome)}</span><strong class="codigo">${codigoNovo.codigo}</strong>
+        <span class="sub">Anote ou envie agora. Ele não será mostrado de novo.</span><button class="btn sm" data-conta="copiar" data-id="${codigoNovo.codigo}">Copiar código</button></div>`:""}
+      ${S.usuarios.filter(u=>u.papel==="admin").map(u=>`<div class="box pedido"><strong>${esc(u.nome)}</strong><span class="sub">${esc(u.email)} · ${u.dono?"Conta principal":"Administrador"}</span>${a.dono&&!u.dono?`<button class="btn linha sm" data-conta="novoCodigo" data-id="${u.id}">Gerar novo código</button><button class="btn perigo sm" data-conta="removerAdm" data-id="${u.id}">Remover acesso</button>`:""}</div>`).join("")}
+      ${a.dono?`<form class="box" id="novoAdm" novalidate><h2>Autorizar pessoa</h2>${inp("nome","Nome")}${inp("email","E-mail","email")}<button class="btn largo">Gerar código de acesso</button></form>`:`<p class="sub">Só a conta principal autoriza ou remove pessoas.</p>`}`;
   } else if(sec==="loja"){
     c=`<form class="box" id="configLoja">${inp("whats","WhatsApp da loja (com DDD)","tel",S.loja.whats||"")}<button class="btn largo">Salvar</button></form>
       <div class="box"><h2>Cópia de segurança</h2><p class="sub">Baixa produtos, pedidos e clientes (sem senhas).</p><button class="btn linha" data-conta="exportar">Baixar arquivo</button></div>`;
@@ -639,6 +700,8 @@ document.addEventListener("click", e=>{
   else if(acao==="cancelar" && o){ if(confirmar(t,"Confirmar cancelamento") && ["recebido","pago","separando"].includes(statusDe(o))){ mudarStatus(o,"cancelado"); persist(); route() } }
   else if(acao==="apagarConta" && u){ if(confirmar(t,"Confirmar exclusão da conta")){ S.usuarios=S.usuarios.filter(x=>x!==u); S.pedidos.forEach(p=>{ if(p.clienteId===u.id) p.clienteId=null }); S.clienteId=null; persist(); location.hash="#/"; toast("Conta excluída") } }
   else if(acao==="removerAdm" && admin()?.dono){ if(confirmar(t,"Confirmar remoção")){ S.usuarios=S.usuarios.filter(x=>x.id!==id||x.dono); persist(); route() } }
+  else if(acao==="novoCodigo" && admin()?.dono){ const m=usuario(id); if(m&&!m.dono&&confirmar(t,"Confirmar: o código antigo deixa de valer")) darCodigo(m).then(route) }
+  else if(acao==="googleEmBreve"){ toast("Entrada com Google disponível em breve.") }
   else if(acao==="exportar" && admin()){
     const copia={produtos:S.produtos,pedidos:S.pedidos,clientes:S.usuarios.filter(x=>x.papel==="cliente").map(({salt,hash,...r})=>r)};
     const l=document.createElement("a"); l.href=URL.createObjectURL(new Blob([JSON.stringify(copia,null,2)],{type:"application/json"})); l.download="alma-axe-copia.json"; l.click(); URL.revokeObjectURL(l.href);
@@ -654,7 +717,8 @@ async function enviarConta(f){
     const u=await criarUsuario(d,"admin"); if(u){ u.dono=true; persist(); setAdm(u.id); location.hash="#/admin"; route() }
   }
   else if(f.id==="loginAdm"){ const u=await autenticar(d,"admin"); if(!u) return toast("E-mail ou senha incorretos."); setAdm(u.id); location.hash="#/admin"; route() }
-  else if(f.id==="novoAdm" && admin()?.dono){ if(await criarUsuario(d,"admin")){ route(); toast("Administrador adicionado") } }
+  else if(f.id==="novoAdm" && admin()?.dono){
+    const u=await criarUsuario({...d,senha:gerarCodigo()},"admin"); if(u){ await darCodigo(u); route(); toast("Pessoa autorizada") } }
   else if(f.id==="meusDados" && cliente()){ const u=cliente(); if(!d.nome.trim()) return toast("Informe seu nome."); u.nome=d.nome.trim(); u.tel=d.tel.trim(); u.endereco={cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade}; persist(); toast("Dados salvos") }
   else if(f.id==="trocarSenha" && cliente()){ const u=cliente();
     if(await cifrar(d.atual,u.salt)!==u.hash) return toast("Senha atual incorreta.");
@@ -759,6 +823,7 @@ function route(){
   else if(a==="carrinho") h=vCarrinho();
   else if(a==="checkout") h=vCheckout();
   else if(a==="obrigado") h=vObrigado(b);
+  else if(a==="dono") h=vDono();
   else if(a==="conta") h=vConta(b,c);
   else if(a==="admin" && !admin()) h=vAcesso("loja");
   else if(a==="admin" && b==="novo"){ rascunho=[]; h=vForm(null) }
@@ -768,9 +833,11 @@ function route(){
   $("#app").innerHTML=h;
   $("#app").classList.toggle("inicio", !a||a==="buscar");
   document.body.classList.toggle("no-tabs", !!$(".buybar"));
-  const tab={carrinho:"carrinho",checkout:"carrinho",obrigado:"carrinho",admin:"admin",conta:"admin",busca:"buscar",buscar:"buscar"}[a]||"inicio";
+  const tab={carrinho:"carrinho",checkout:"carrinho",obrigado:"carrinho",admin:"admin",conta:"admin",dono:"admin",busca:"buscar",buscar:"buscar"}[a]||"inicio";
   document.querySelectorAll(".tabbar a").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
-  document.body.classList.toggle("painel", a==="conta"||a==="admin");
+  document.body.classList.toggle("painel", a==="conta"||a==="admin"||a==="dono");
+  if(!(a==="admin"&&b==="equipe")) codigoNovo=null;
+  prepararGoogle();
   window.scrollTo(0,0); renderHeader();
   const aba=$(".subnav a.on"); if(aba){ const n=aba.parentNode; n.scrollLeft=aba.offsetLeft-n.offsetLeft-(n.clientWidth-aba.offsetWidth)/2 }
   if(a==="buscar") $("#buscaForm input").focus();
