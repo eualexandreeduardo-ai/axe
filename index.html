@@ -661,7 +661,7 @@ document.addEventListener("change", e=>{
 const inp=(n,l,t="text",v="",extra="")=>`<label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${extra}>`;
 const abas=(itens,ativo)=>`<div class="subnav">${itens.map(([h,l,k])=>`<a href="${h}" class="${k===ativo?'on':''}">${l}</a>`).join("")}</div>`;
 function vAcesso(modo){
-  const equipe=modo==="loja", criar=modo==="criar";
+  const equipe=false, criar=modo==="criar";
   const google=`<div id="googleBtn" class="google">${GOOGLE_CLIENT_ID?"":`<button type="button" class="btn linha largo" data-conta="googleEmBreve"><b aria-hidden="true">G</b>&nbsp; Continuar com Google</button>`}</div><p class="ou">ou</p>`;
   let form;
   if(equipe) form=`<form class="box" id="loginAdm" novalidate><p class="sub">Acesso exclusivo para pessoas autorizadas pela loja.</p>
@@ -674,7 +674,7 @@ function vAcesso(modo){
     ${inp("email","E-mail ou WhatsApp","text","",'autocomplete="username" autocapitalize="none"')}${campoSenha("senha","Senha","current-password")}
     <button class="btn largo">Entrar</button><a class="btn linha largo" href="#/conta/criar">Criar conta</a></form>`;
   return `<div class="wrap estreito"><h1>${equipe?"Equipe autorizada":"Meu Espaço"}</h1>
-    ${abas([["#/conta","Sou cliente","cli"],["#/conta/loja","Equipe autorizada","loja"]], equipe?"loja":"cli")}${form}</div>`;
+    ${form}</div>`;
 }
 // Criação da conta principal: endereço reservado (#/dono), fora dos menus.
 function vDono(){
@@ -785,10 +785,10 @@ function vAdmin(sec,id){
     c=!u?`<p class="sub">Cliente não encontrado.</p>`:`<div class="box"><h2>${esc(u.nome)}</h2><p>${esc(u.email)}<br>${esc(u.tel)}<br><span class="sub">Cliente desde ${data(u.criado)}</span></p>${e.endereco?`<p>${esc(e.endereco)}<br>${esc(e.bairro)} · ${esc(e.cidade)} · ${esc(e.cep)}</p>`:""}${zap(u.tel)?`<a class="btn linha sm" target="_blank" rel="noopener" href="${zap(u.tel)}">Chamar no WhatsApp</a>`:""}</div>${lista(S.pedidos.filter(o=>o.clienteId===u.id))}`;
   } else if(sec==="equipe"){
     const novo=codigoNovo&&usuario(codigoNovo.id);
-    c=`${a.dono&&novo?`<div class="box pedido"><span class="sub">Código de acesso de ${esc(novo.nome)}</span><strong class="codigo">${codigoNovo.codigo}</strong>
-        <span class="sub">Anote ou envie agora. Ele não será mostrado de novo.</span><button class="btn sm" data-conta="copiar" data-id="${codigoNovo.codigo}">Copiar código</button></div>`:""}
+    c=`${a.dono&&novo?`<div class="box pedido"><span class="sub">Senha de acesso de ${esc(novo.nome)}</span><strong class="codigo">${codigoNovo.codigo}</strong>
+        <span class="sub">Anote ou envie agora. Ele não será mostrado de novo.</span><button class="btn sm" data-conta="copiar" data-id="${codigoNovo.codigo}">Copiar senha</button></div>`:""}
       ${S.usuarios.filter(u=>u.papel==="admin").map(u=>`<div class="box pedido"><strong>${esc(u.nome)}</strong><span class="sub">${esc(u.email)} · ${u.dono?"Conta principal":"Administrador"}</span>${a.dono&&!u.dono?`<button class="btn linha sm" data-conta="novoCodigo" data-id="${u.id}">Gerar novo código</button><button class="btn perigo sm" data-conta="removerAdm" data-id="${u.id}">Remover acesso</button>`:""}</div>`).join("")}
-      ${a.dono?`<form class="box" id="novoAdm" novalidate><h2>Autorizar pessoa</h2>${inp("nome","Nome")}${inp("email","E-mail","email")}<button class="btn largo">Gerar código de acesso</button></form>`:`<p class="sub">Só a conta principal autoriza ou remove pessoas.</p>`}`;
+      ${a.dono?`<form class="box" id="novoAdm" novalidate><h2>Autorizar pessoa</h2>${inp("nome","Nome")}${inp("email","E-mail","email")}<button class="btn largo">Criar senha de acesso</button></form>`:`<p class="sub">Só a conta principal autoriza ou remove pessoas.</p>`}`;
   } else if(sec==="loja"){
     c=`<form class="box" id="configLoja">${inp("whats","WhatsApp da loja (com DDD)","tel",S.loja.whats||"")}<button class="btn largo">Salvar</button></form>
       <div class="box"><h2>Cópia de segurança</h2><p class="sub">Baixa produtos, pedidos e clientes (sem senhas).</p><button class="btn linha" data-conta="exportar">Baixar arquivo</button></div>`;
@@ -803,7 +803,7 @@ document.addEventListener("click", e=>{
   const acao=t.dataset.conta, id=t.dataset.id, u=cliente();
   const o=S.pedidos.find(x=>x.id===id && u && x.clienteId===u.id);
   if(acao==="sairCli"){ S.clienteId=null; persist(); location.hash="#/conta"; route() }
-  else if(acao==="sairAdm"){ setAdm(null); location.hash="#/conta/loja" }
+  else if(acao==="sairAdm"){ setAdm(null); location.hash="#/conta" }
   else if(acao==="copiar"){ navigator.clipboard?.writeText(id).then(()=>toast("Código copiado"),()=>toast("Não foi possível copiar")) }
   else if(acao==="favoritar"){
     if(!u){ toast("Entre na sua conta para favoritar."); location.hash="#/conta"; return }
@@ -839,7 +839,9 @@ async function enviarConta(f){
     if(d.tel===null || (f.id==="cadastro"&&!d.tel)) return toast("Confira o DDD e o número do WhatsApp.");
   }
   if(f.id==="cadastro"){ const u=await criarUsuario(d,"cliente"); if(u){ S.clienteId=u.id; persist(); location.hash="#/conta"; route(); toast("Conta criada") } }
-  else if(f.id==="loginCli"){ const u=await autenticar(d,"cliente"); if(!u) return toast("E-mail ou senha incorretos."); S.clienteId=u.id; persist(); location.hash="#/conta"; route() }
+  else if(f.id==="loginCli"){ const u=await autenticar(d,"cliente");
+    if(!u){ const a=await autenticar(d,"admin"); if(!a) return toast("E-mail ou senha incorretos."); S.clienteId=null; persist(); setAdm(a.id); location.hash="#/admin"; route(); return }
+    setAdm(null); S.clienteId=u.id; persist(); location.hash="#/conta"; route() }
   else if(f.id==="primeiroAdm"){
     if(S.usuarios.some(u=>u.papel==="admin")) return;
     if(d.codigo!==CODIGO_LOJA) return toast("Código da loja incorreto.");
@@ -1227,7 +1229,11 @@ raiz.addEventListener("submit",async e=>{
   e.preventDefault(); e.stopPropagation();
   if(e.target.id==="sxLogin"){
     const f=e.target, u=await autenticar(Object.fromEntries(new FormData(f)),"cliente");
-    if(!u){ q(".sx-erro").textContent="E-mail, WhatsApp ou senha incorretos."; return }
+    if(!u){
+      const a=await autenticar(Object.fromEntries(new FormData(f)),"admin");
+      if(!a){ q(".sx-erro").textContent="E-mail, WhatsApp ou senha incorretos."; return }
+      S.clienteId=null; persist(); setAdm(a.id); f.reset(); login.close(); route(); pulso(); mostrar(true); return;
+    }
     S.clienteId=u.id; persist(); f.reset(); login.close(); route(); continuar(); return;
   }
   if(!adm()&&!cliente()) return;
