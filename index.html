@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:search" content="Loja online de produtos e artigos religiosos Alma & Axé: velas, banhos, essências, joias, baralhos, kits e presentes. Marketplace com painel para cadastro de produtos.">
+<title>Alma &amp; Axé — Loja</title>
+<style>
+@font-face{font-family:Manrope;src:url("fonts/Manrope-VariableFont_wght.ttf") format("truetype");font-style:normal;font-weight:200 800;font-display:swap}
+:root{--roxo:#560047;--ouro:#BD8628;--creme:#FAF6F0;--texto:#2a1a28;--cinza:#6b5f69;--linha:#e7dfd5;--erro:#a4262c}
+*{box-sizing:border-box}
+/* Abertura institucional: aplicação da marca nas cores oficiais */
+.brand-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#560047;animation:brandIntroOut 3s ease forwards;pointer-events:none}
+.brand-intro img{display:block;width:min(76vw,360px);height:auto;object-fit:contain}
+@keyframes brandIntroOut{0%,82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
+html,body{margin:0}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--creme);color:var(--texto);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px;width:100%}
+header{background:var(--roxo);color:var(--creme);position:sticky;top:0;z-index:20}
+.top{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.brand img{height:52px;width:auto;display:block}
+.search{flex:1;display:flex;min-width:200px}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--linha);border-right:0;border-radius:4px 0 0 4px;min-width:0;background:#fff;color:var(--texto)}
+.search button{border:0;background:var(--ouro);color:var(--roxo);font-weight:700;padding:0 16px;border-radius:0 4px 4px 0;cursor:pointer}
+.acoes{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600}
+.acoes .painel{opacity:.9;font-size:12px}
+.cart-btn{border:1px solid var(--ouro);color:var(--creme);padding:8px 12px;border-radius:4px;font-weight:700;white-space:nowrap}
+.badge{background:var(--ouro);color:var(--roxo);border-radius:2px;padding:1px 7px;margin-left:6px;font-size:12px}
+nav.cats{background:var(--roxo);border-top:1px solid rgba(189,134,40,.35);overflow-x:auto;white-space:nowrap}
+nav.cats .wrap{display:flex}
+nav.cats a{display:inline-block;padding:10px 14px;color:var(--creme);font-size:13px}
+nav.cats a.on{color:var(--ouro);font-weight:700;border-bottom:2px solid var(--ouro)}
+main{flex:1;padding:28px 0 44px}
+h1,h2{color:var(--roxo);margin:0 0 12px;font-weight:700}
+h1{font-size:26px}h2{font-size:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.card:hover{border-color:var(--ouro)}
+.thumb{aspect-ratio:1/1;background:#f4eee6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb.vazio img{width:45%;height:auto;object-fit:contain}
+.info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nome{font-size:14px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:38px}
+.preco{color:var(--roxo);font-weight:800;font-size:18px}
+.sub{font-size:12px;color:var(--cinza)}
+.btn{display:inline-block;text-align:center;background:var(--roxo);color:var(--creme);border:0;padding:12px 18px;border-radius:4px;font-weight:700;cursor:pointer;font-size:15px}
+.btn:hover{background:#3a0031}
+.btn.ouro{background:var(--ouro);color:var(--roxo)}
+.btn.linha{background:none;color:var(--roxo);border:1px solid var(--roxo)}
+.btn.perigo{background:var(--erro);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:6px 11px;font-size:13px}
+.vazio-msg{text-align:center;padding:60px 16px;color:var(--cinza)}
+.prod{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:800px){.prod{grid-template-columns:1.1fr 1fr}}
+.principal{aspect-ratio:1/1;background:#f4eee6;border-radius:4px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.principal img{width:100%;height:100%;object-fit:cover}
+.principal img.logo-ph{width:45%;height:auto;object-fit:contain}
+.miniaturas{display:flex;gap:8px;margin-top:8px}
+.miniaturas img{width:64px;height:64px;object-fit:cover;border-radius:3px;border:2px solid transparent;cursor:pointer}
+.miniaturas img.on{border-color:var(--ouro)}
+.box{background:#fff;border:1px solid var(--linha);border-radius:4px;padding:18px}
+.linhaq{display:flex;gap:10px;align-items:center;margin:14px 0;flex-wrap:wrap}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cdbfb4;border-radius:4px;background:#fff;color:var(--texto)}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(189,134,40,.25);border-color:var(--ouro)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--roxo)}
+.grid2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:600px){.grid2{grid-template-columns:1fr 1fr}}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.item img{width:72px;height:72px;object-fit:cover;border-radius:4px;background:#f4eee6;flex-shrink:0}
+.item .x{flex:1;min-width:0}
+.total{font-size:22px;font-weight:800;color:var(--roxo)}
+.aviso{background:#fbf3e2;border:1px solid var(--ouro);border-radius:4px;padding:12px;font-size:13px;color:#5b4212;margin-top:12px}
+.tabela{width:100%;border-collapse:collapse;font-size:14px}
+.tabela td,.tabela th{padding:10px;border-bottom:1px solid var(--linha);text-align:left;vertical-align:middle}
+footer{background:var(--roxo);color:var(--creme);padding:28px 0;font-size:13px;text-align:center}
+footer img{height:58px;width:auto;display:block;margin:0 auto 10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--roxo);color:var(--creme);padding:12px 18px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:50;font-weight:600;display:none;max-width:90vw}
+.crumb{font-size:13px;color:var(--cinza);margin-bottom:14px}
+.crumb a{color:var(--roxo);font-weight:700}
+.status{display:inline-block;padding:3px 10px;border-radius:3px;font-size:12px;font-weight:700;margin-bottom:8px}
+.ok{background:#e6f2e8;color:#1d5b2a}.no{background:#f6e3e3;color:#7a1c1c}
+.home-intro{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding-top:24px;padding-bottom:32px}
+.home-intro .brand-symbol{width:100%;max-height:390px;object-fit:cover}
+.home-intro h1{font-size:clamp(30px,4vw,46px);font-weight:600;line-height:1.15}
+.home-intro p{font-size:16px;line-height:1.7;color:var(--cinza);max-width:440px}
+.home-intro .brand-mark{width:min(250px,65%);height:auto;display:block;margin-bottom:24px}
+.home-products{padding-top:16px}
+@media(max-width:700px){.search{order:3;width:100%}.brand img{height:44px}.home-intro{grid-template-columns:1fr;gap:18px;padding-top:10px}.home-intro .brand-symbol{max-height:260px}.home-intro h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<div class="brand-intro" aria-label="Alma &amp; Axé" role="img">
+  <img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé">
+</div>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#/"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></a>
+    <form class="search" id="buscaForm"><input name="q" placeholder="Buscar velas, banhos, joias..." aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
+    <div class="acoes"><a class="painel" href="#/admin">Área da loja</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
+  </div>
+  <nav class="cats" id="cats"></nav>
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/logo-branco.png" alt="Alma &amp; Axé">
+<div>Alma &amp; Axé · Espiritualidade, força e conexão em cada caminho.</div>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const LOGO_COR = "assets/logo-colorido-sem-fundo.png";
+const LOGO_BR = "assets/logo-branco.png";
+const CATEGORIAS = ["Velas e Incensos","Banhos e Essências","Joias e Amuletos","Baralhos e Oráculos","Vestuário","Kits e Presentes","Decoração","Livros e Artigos","Outros"];
+const STORE_KEY = "alma-axe-loja-v1";
+const ADMIN_SENHA = "alma2026"; // PROTÓTIPO: trocar por login real (backend) antes de publicar
+
+// ---------- Camada de dados (trocar por backend, ex.: Supabase, na fase final) ----------
+const DB = {
+  load(){ try{ const d=JSON.parse(localStorage.getItem(STORE_KEY)); return {produtos:d?.produtos||[],carrinho:d?.carrinho||[],pedidos:d?.pedidos||[]} }catch(e){ return {produtos:[],carrinho:[],pedidos:[]} } },
+  save(d){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(d)); return true }catch(e){ toast("Armazenamento cheio. Use fotos menores ou menos fotos."); return false } }
+};
+let S = DB.load();
+const persist = () => DB.save(S);
+
+// ---------- Pagamento: PROTÓTIPO ----------
+// Fase final: substituir o corpo por chamada ao backend que cria a cobrança na gateway
+// (Pix/cartão) e retorna { status, id, ... }. Não cobra nada nesta versão.
+const Pagamento = {
+  async criar(pedido){
+    await new Promise(r=>setTimeout(r,500));
+    return { status:"simulado", id:"SIM-"+Date.now() };
+  }
+};
+
+// ---------- Utilitários ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const BRL = v => Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const rota = () => (location.hash.replace(/^#\/?/,"")||"").split("/").filter(Boolean).map(decodeURIComponent);
+const ativos = () => S.produtos.filter(p => p.ativo!==false);
+const cartQtd = () => S.carrinho.reduce((a,i)=>a+i.qtd,0);
+const achar = id => S.produtos.find(x=>x.id===id);
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2600) }
+function comprimir(file, max=800){
+  return new Promise((ok,err)=>{
+    const url=URL.createObjectURL(file), img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg",.82));
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); err(new Error("imagem inválida")) };
+    img.src=url;
+  });
+}
+function thumb(p){
+  const img=(p.imagens||[])[0];
+  return img ? `<div class="thumb"><img src="${img}" alt="${esc(p.nome)}"></div>` : `<div class="thumb vazio"><img src="${LOGO_COR}" alt=""></div>`;
+}
+function renderHeader(){ $("#cartN").textContent = cartQtd(); }
+function renderCats(atual){
+  const cats=[...new Set([...CATEGORIAS, ...S.produtos.map(p=>p.categoria).filter(Boolean)])];
+  $("#cats").innerHTML = `<div class="wrap"><a href="#/" class="${atual?'':'on'}">Todos</a>` +
+    cats.map(c=>`<a href="#/categoria/${encodeURIComponent(c)}" class="${atual===c?'on':''}">${esc(c)}</a>`).join("") + `</div>`;
+}
+
+// ---------- Vitrine ----------
+function vLista(cat, q){
+  let lista = ativos();
+  if(cat) lista = lista.filter(p=>p.categoria===cat);
+  if(q){ const t=q.toLowerCase(); lista = lista.filter(p=>(p.nome+" "+(p.categoria||"")+" "+(p.descricao||"")).toLowerCase().includes(t)); }
+  const titulo = cat ? esc(cat) : q ? `Resultados para “${esc(q)}”` : "Novidades";
+  const corpo = lista.length
+    ? `<div class="grid">${lista.map(p=>`<a class="card" href="#/produto/${p.id}">${thumb(p)}<div class="info"><div class="nome">${esc(p.nome)}</div><div class="preco">${BRL(p.preco)}</div><div class="sub">${p.estoque>0?"Em estoque":"Esgotado"} · Alma &amp; Axé</div></div></a>`).join("")}</div>`
+    : `<div class="vazio-msg"><p>${S.produtos.length ? "Nenhum produto encontrado." : "Em breve novos produtos por aqui."}</p></div>`;
+  return `<div class="wrap"><h1>${titulo}</h1>${corpo}</div>`;
+}
+
+function vHome(){
+  return `<div class="wrap">
+    <section class="home-intro">
+      <div>
+        <img class="brand-mark" src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé">
+        <h1>Espiritualidade, força e conexão em cada caminho.</h1>
+        <p>A Alma &amp; Axé nasce para celebrar o seu tempo, respeitar os seus ciclos e valorizar a conexão com aquilo que te guia.</p>
+        <a class="btn" href="#colecao" onclick="document.getElementById('colecao')?.scrollIntoView({behavior:'smooth'});return false">Ver produtos</a>
+      </div>
+      <img class="brand-symbol" src="assets/14-kit.jpg" alt="Produtos Alma &amp; Axé">
+    </section>
+    <section class="home-products" id="colecao">
+      <h2>Produtos</h2>
+      ${vLista(null,"").replace('<div class="wrap"><h1>Novidades</h1>','<div class="collection-products">')}
+    </section>
+  </div>`;
+}
+function vProduto(id){
+  const p = achar(id);
+  if(!p || p.ativo===false) return `<div class="wrap vazio-msg"><p>Produto não encontrado.</p><a class="btn" href="#/">Voltar à loja</a></div>`;
+  const imgs = p.imagens||[];
+  const main = imgs[0] ? `<img id="imgMain" src="${imgs[0]}" alt="${esc(p.nome)}">` : `<img class="logo-ph" src="${LOGO_COR}" alt="">`;
+  const minis = imgs.length>1 ? `<div class="miniaturas">${imgs.map((s,i)=>`<img class="mini ${i?'':'on'}" src="${s}" alt="">`).join("")}</div>` : "";
+  return `<div class="wrap">
+    <div class="crumb"><a href="#/">Início</a>${p.categoria?` › <a href="#/categoria/${encodeURIComponent(p.categoria)}">${esc(p.categoria)}</a>`:""} › ${esc(p.nome)}</div>
+    <div class="prod">
+      <div><div class="principal">${main}</div>${minis}</div>
+      <div>
+        <h1>${esc(p.nome)}</h1>
+        <div class="sub">Vendido por <strong>Alma &amp; Axé</strong></div>
+        <div class="preco" style="font-size:30px;margin:14px 0">${BRL(p.preco)}</div>
+        <span class="status ${p.estoque>0?'ok':'no'}">${p.estoque>0?`${p.estoque} disponível(is)`:"Esgotado"}</span>
+        ${p.estoque>0?`<div class="linhaq"><label style="margin:0">Quantidade</label><input type="number" id="qtd" min="1" max="${p.estoque}" value="1" style="width:100px"></div>
+        <div style="display:grid;gap:10px"><button class="btn" id="addBtn">Adicionar ao carrinho</button><button class="btn ouro" id="buyBtn">Comprar agora</button></div>`:""}
+        <div class="box" style="margin-top:20px"><h2 style="font-size:16px">Descrição</h2><p style="white-space:pre-line;margin:0;line-height:1.6">${esc(p.descricao||"Sem descrição.")}</p></div>
+      </div>
+    </div></div>`;
+}
+
+// ---------- Carrinho e checkout ----------
+function addCart(id, qtd){
+  const p=achar(id); if(!p) return false;
+  const it=S.carrinho.find(i=>i.id===id);
+  const total=(it?.qtd||0)+qtd;
+  if(total>p.estoque){ toast(`Temos apenas ${p.estoque} unidade(s).`); return false }
+  if(it) it.qtd=total; else S.carrinho.push({id,qtd});
+  persist(); renderHeader(); toast("Adicionado ao carrinho"); return true;
+}
+function itensCarrinho(){ return S.carrinho.map(i=>({...i,p:achar(i.id)})).filter(i=>i.p) }
+function vCarrinho(){
+  const itens=itensCarrinho();
+  if(!itens.length) return `<div class="wrap vazio-msg"><p>Seu carrinho está vazio.</p><a class="btn" href="#/">Continuar comprando</a></div>`;
+  const total=itens.reduce((a,i)=>a+i.p.preco*i.qtd,0);
+  return `<div class="wrap"><h1>Carrinho</h1><div class="prod" style="grid-template-columns:1fr">
+    <div class="box">${itens.map(i=>`<div class="item">${i.p.imagens?.[0]?`<img src="${i.p.imagens[0]}" alt="">`:`<img src="${LOGO_COR}" alt="" style="object-fit:contain;padding:8px">`}
+      <div class="x"><a href="#/produto/${i.p.id}" style="font-weight:600">${esc(i.p.nome)}</a><div class="sub">${BRL(i.p.preco)} un.</div>
+      <div class="linhaq" style="margin:8px 0 0"><button class="btn linha sm" data-dec="${i.id}">−</button><span>${i.qtd}</span><button class="btn linha sm" data-inc="${i.id}">+</button><button class="btn linha sm" data-del="${i.id}" style="margin-left:auto">Remover</button></div></div>
+      <div style="font-weight:800;color:var(--roxo)">${BRL(i.p.preco*i.qtd)}</div></div>`).join("")}</div>
+    <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div><div class="sub">Subtotal</div><div class="total">${BRL(total)}</div><div class="sub">Frete calculado na finalização</div></div>
+      <a class="btn ouro" href="#/checkout">Finalizar compra</a></div></div></div>`;
+}
+function vCheckout(){
+  const itens=itensCarrinho();
+  if(!itens.length) return `<div class="wrap vazio-msg"><p>Seu carrinho está vazio.</p><a class="btn" href="#/">Voltar à loja</a></div>`;
+  const total=itens.reduce((a,i)=>a+i.p.preco*i.qtd,0);
+  const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${t}" required></div>`;
+  return `<div class="wrap"><h1>Finalizar compra</h1><div class="prod">
+    <form class="box" id="form" novalidate>
+      <h2 style="font-size:16px">Seus dados</h2>
+      <div class="grid2">${campo("nome","Nome completo")}${campo("email","E-mail","email")}</div>
+      <div class="grid2">${campo("tel","WhatsApp")}${campo("cep","CEP")}</div>
+      ${campo("endereco","Endereço (rua, número, complemento)")}
+      <div class="grid2">${campo("bairro","Bairro")}${campo("cidade","Cidade / UF")}</div>
+      <h2 style="font-size:16px;margin-top:22px">Pagamento</h2>
+      <div class="aviso"><strong>Protótipo.</strong> O pagamento será integrado à gateway na fase final. Nenhum valor é cobrado nesta versão.</div>
+      <button class="btn ouro" type="submit" id="pagarBtn" style="width:100%;margin-top:14px">Confirmar pedido</button>
+    </form>
+    <div class="box"><h2 style="font-size:16px">Resumo do pedido</h2>
+      ${itens.map(i=>`<div class="item" style="padding:8px 0"><div class="x">${esc(i.p.nome)} <span class="sub">× ${i.qtd}</span></div><div style="font-weight:700">${BRL(i.p.preco*i.qtd)}</div></div>`).join("")}
+      <div class="sub" style="margin-top:12px">Frete: a calcular na fase final</div>
+      <div class="total" style="margin-top:10px">Total ${BRL(total)}</div>
+    </div></div></div>`;
+}
+function vObrigado(id){
+  const p=S.pedidos.find(x=>x.id===id);
+  return `<div class="wrap vazio-msg" style="padding-top:40px"><h1>Pedido recebido</h1>
+    <p>Número do pedido: <strong>${esc(id||"")}</strong></p>
+    ${p?`<p>Obrigada, ${esc(p.cliente.nome.split(" ")[0])}!</p>`:""}
+    <div class="aviso" style="max-width:520px;margin:20px auto">Versão de protótipo do checkout. Nenhum pagamento foi cobrado.</div>
+    <a class="btn" href="#/">Voltar à loja</a></div>`;
+}
+
+// ---------- Painel da cliente ----------
+let adminOk=false, rascunho=[];
+function vAdmin(){
+  if(!adminOk) return `<div class="wrap" style="max-width:380px"><h1>Área da loja</h1>
+    <form class="box" id="login"><label>Senha</label><input type="password" name="s" required>
+    <button class="btn" style="width:100%;margin-top:14px">Entrar</button><p class="sub" id="loginErr"></p></form></div>`;
+  const linhas = S.produtos.map(p=>`<tr>
+    <td style="width:56px">${p.imagens?.[0]?`<img src="${p.imagens[0]}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px">`:""}</td>
+    <td>${esc(p.nome)}</td><td>${esc(p.categoria||"—")}</td><td>${BRL(p.preco)}</td><td>${p.estoque}</td>
+    <td><button class="btn linha sm" data-tog="${p.id}">${p.ativo!==false?"Visível":"Oculto"}</button></td>
+    <td style="white-space:nowrap"><button class="btn linha sm" data-edit="${p.id}">Editar</button> <button class="btn perigo sm" data-rm="${p.id}">Excluir</button></td></tr>`).join("");
+  const pedidos = S.pedidos.slice().reverse().map(o=>`<div class="box" style="margin-bottom:10px"><strong>#${esc(o.id)}</strong> · ${new Date(o.data).toLocaleString("pt-BR")} · ${BRL(o.total)} · ${esc(o.cliente.nome)} (${esc(o.cliente.tel)})<div class="sub">${o.itens.map(i=>`${i.qtd}× ${esc(i.nome)}`).join(", ")} · status: ${esc(o.status)}</div></div>`).join("");
+  return `<div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h1>Gerenciar loja</h1>
+      <div style="display:flex;gap:8px"><button class="btn" id="novo">+ Novo produto</button><button class="btn linha" id="sair">Sair</button></div></div>
+    <div class="box" style="padding:0;overflow:auto;margin-top:16px"><table class="tabela"><thead><tr><th></th><th>Produto</th><th>Categoria</th><th>Preço</th><th>Estoque</th><th>Loja</th><th></th></tr></thead>
+    <tbody>${linhas || `<tr><td colspan="7" class="vazio-msg">Nenhum produto ainda. Clique em “+ Novo produto” para começar.</td></tr>`}</tbody></table></div>
+    <h2 style="margin-top:28px">Pedidos (${S.pedidos.length})</h2>
+    ${pedidos || '<p class="sub">Nenhum pedido ainda.</p>'}
+  </div>`;
+}
+function previaHTML(){
+  return rascunho.map((s,i)=>`<div style="position:relative"><img src="${s}" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:8px"><button type="button" class="btn perigo sm" data-foto="${i}" style="position:absolute;top:4px;right:4px;padding:2px 7px">×</button></div>`).join("");
+}
+function renderPrevia(){ const el=$("#previa"); if(el) el.innerHTML=previaHTML(); }
+function vForm(id){
+  const p = id ? achar(id) : null;
+  const v = p || {nome:"",categoria:"",preco:"",estoque:1,descricao:"",ativo:true};
+  return `<div class="wrap" style="max-width:720px"><div class="crumb"><a href="#/admin">Gerenciar loja</a> › ${p?"Editar produto":"Novo produto"}</div>
+  <h1>${p?"Editar produto":"Novo produto"}</h1>
+  <form class="box" id="pf" novalidate>
+    <label>Nome do produto</label><input name="nome" required value="${esc(v.nome)}">
+    <div class="grid2"><div><label>Categoria</label><input name="categoria" list="cats" value="${esc(v.categoria)}" placeholder="Escolha ou digite"><datalist id="cats">${CATEGORIAS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+      <div><label>Preço (R$)</label><input name="preco" inputmode="decimal" required value="${v.preco===""?"":String(v.preco).replace(".",",")}" placeholder="0,00"></div></div>
+    <div class="grid2"><div><label>Estoque (unidades)</label><input name="estoque" type="number" min="0" required value="${v.estoque}"></div>
+      <div><label>Visível na loja</label><select name="ativo"><option value="1" ${v.ativo!==false?"selected":""}>Sim</option><option value="0" ${v.ativo===false?"selected":""}>Não (oculto)</option></select></div></div>
+    <label>Descrição</label><textarea name="descricao" rows="5">${esc(v.descricao)}</textarea>
+    <label>Fotos (até 4; a primeira é a capa)</label><input type="file" id="fotos" accept="image/*" multiple>
+    <div id="previa" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${previaHTML()}</div>
+    <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><button class="btn" type="submit">Salvar produto</button><a class="btn linha" href="#/admin">Cancelar</a></div>
+  </form></div>`;
+}
+function salvarProduto(f, editId){
+  const d=Object.fromEntries(new FormData(f));
+  const bruto=String(d.preco||"").trim();
+  const preco = bruto.includes(",") ? Number(bruto.replace(/\./g,"").replace(",",".")) : Number(bruto);
+  const estoque=Math.floor(Number(d.estoque));
+  if(!d.nome.trim()) return toast("Informe o nome do produto.");
+  if(bruto==="" || !(preco>=0)) return toast("Confira o preço.");
+  if(!(estoque>=0)) return toast("Confira o estoque.");
+  const obj={id:editId||uid(), nome:d.nome.trim(), categoria:d.categoria.trim(), preco, estoque, descricao:d.descricao.trim(), ativo:d.ativo==="1", imagens:[...rascunho]};
+  if(editId){ const i=S.produtos.findIndex(x=>x.id===editId); if(i>=0) S.produtos[i]=obj; else S.produtos.unshift(obj) }
+  else S.produtos.unshift(obj);
+  if(!persist()) return;
+  toast("Produto salvo na loja");
+  location.hash="#/admin";
+}
+
+// ---------- Finalização (prototipo) ----------
+async function finalizar(f){
+  if([...f.querySelectorAll("[required]")].some(i=>!i.value.trim())) return toast("Preencha os campos obrigatórios.");
+  const itens=itensCarrinho();
+  if(!itens.length) return toast("Carrinho vazio.");
+  if(itens.some(i=>i.qtd>i.p.estoque)) return toast("Algum item ficou sem estoque. Revise o carrinho.");
+  const d=Object.fromEntries(new FormData(f));
+  const total=itens.reduce((s,i)=>s+i.p.preco*i.qtd,0);
+  const pedido={id:"AA"+Date.now().toString(36).toUpperCase(), data:Date.now(), total,
+    itens:itens.map(i=>({id:i.id,nome:i.p.nome,qtd:i.qtd,preco:i.p.preco})),
+    cliente:{nome:d.nome,email:d.email,tel:d.tel,cep:d.cep,endereco:d.endereco,bairro:d.bairro,cidade:d.cidade},
+    status:"aguardando_pagamento"};
+  const btn=$("#pagarBtn"); btn.disabled=true;
+  try{ const r=await Pagamento.criar(pedido); pedido.status=r.status; pedido.pagamentoId=r.id; }
+  catch(err){ btn.disabled=false; return toast("Não foi possível processar. Tente novamente.") }
+  itens.forEach(i=>i.p.estoque-=i.qtd);
+  S.pedidos.push(pedido); S.carrinho=[];
+  persist(); renderHeader();
+  location.hash="#/obrigado/"+pedido.id;
+}
+
+// ---------- Roteamento e eventos ----------
+function route(){
+  const [a,b,c]=rota();
+  renderCats(a==="categoria"?b:null);
+  let h;
+  if(a==="produto") h=vProduto(b);
+  else if(a==="categoria") h=vLista(b,"");
+  else if(a==="busca") h=vLista(null,b||"");
+  else if(a==="carrinho") h=vCarrinho();
+  else if(a==="checkout") h=vCheckout();
+  else if(a==="obrigado") h=vObrigado(b);
+  else if(a==="admin" && b==="novo"){ rascunho=[]; h=vForm(null) }
+  else if(a==="admin" && b==="editar"){ const p=achar(c); rascunho=p?[...(p.imagens||[])]:[]; h=vForm(p?c:null) }
+  else if(a==="admin") h=vAdmin();
+  else h=vHome();
+  $("#app").innerHTML=h; window.scrollTo(0,0); renderHeader();
+}
+document.addEventListener("click", e=>{
+  const t=e.target.closest("button,img");
+  if(!t) return;
+  if(t.classList.contains("mini")){ $("#imgMain").src=t.src; document.querySelectorAll(".miniaturas .mini").forEach(x=>x.classList.toggle("on",x===t)); return }
+  if(t.id==="addBtn"||t.id==="buyBtn"){
+    const [,b]=rota(); const q=Math.max(1,parseInt($("#qtd").value)||1);
+    if(addCart(b,q) && t.id==="buyBtn") location.hash="#/checkout";
+    return;
+  }
+  const ds=t.dataset;
+  if(ds.inc){ const it=S.carrinho.find(i=>i.id===ds.inc), p=achar(ds.inc); if(it&&p&&it.qtd<p.estoque){ it.qtd++; persist(); route() } else toast("Estoque máximo atingido") }
+  else if(ds.dec){ const it=S.carrinho.find(i=>i.id===ds.dec); if(it){ it.qtd--; if(it.qtd<1) S.carrinho=S.carrinho.filter(i=>i!==it); persist(); route() } }
+  else if(ds.del){ S.carrinho=S.carrinho.filter(i=>i.id!==ds.del); persist(); route() }
+  else if(ds.tog){ const p=achar(ds.tog); if(p){ p.ativo=p.ativo===false; persist(); route() } }
+  else if(ds.edit){ location.hash="#/admin/editar/"+ds.edit }
+  else if(ds.rm){ if(ds.ok){ S.produtos=S.produtos.filter(x=>x.id!==ds.rm); persist(); route() } else { ds.ok="1"; t.textContent="Confirmar exclusão" } }
+  else if(ds.foto!==undefined){ rascunho.splice(+ds.foto,1); renderPrevia() }
+  else if(t.id==="sair"){ adminOk=false; location.hash="#/admin" }
+  else if(t.id==="novo"){ location.hash="#/admin/novo" }
+});
+document.addEventListener("submit", async e=>{
+  e.preventDefault();
+  const f=e.target, [,b,c]=rota();
+  if(f.id==="buscaForm"){ location.hash="#/busca/"+encodeURIComponent(new FormData(f).get("q").trim()); return }
+  if(f.id==="login"){ if(new FormData(f).get("s")===ADMIN_SENHA){ adminOk=true; route() } else $("#loginErr").textContent="Senha incorreta."; return }
+  if(f.id==="pf"){ salvarProduto(f, b==="editar"?c:null); return }
+  if(f.id==="form"){ await finalizar(f) }
+});
+document.addEventListener("change", async e=>{
+  if(e.target.id!=="fotos") return;
+  for(const f of [...e.target.files]){
+    if(rascunho.length>=4){ toast("Máximo de 4 fotos por produto"); break }
+    try{ rascunho.push(await comprimir(f)) }catch(_){ toast("Não foi possível ler uma das imagens") }
+  }
+  e.target.value=""; renderPrevia();
+});
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
