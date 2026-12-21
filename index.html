@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#560047">
 <meta name="claude:search" content="Loja online de produtos e artigos religiosos Alma & Axé: velas, banhos, essências, joias, baralhos, kits e presentes. Marketplace com painel para cadastro de produtos.">
 <title>Alma &amp; Axé — Loja</title>
 <style>
@@ -10,7 +11,7 @@
 :root{--roxo:#560047;--ouro:#BD8628;--creme:#FAF6F0;--texto:#2a1a28;--cinza:#6b5f69;--linha:#e7dfd5;--erro:#a4262c}
 *{box-sizing:border-box}
 /* Abertura institucional: aplicação da marca nas cores oficiais */
-.brand-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#560047;animation:brandIntroOut 3s ease forwards;pointer-events:none}
+.brand-intro{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#560047;animation:brandIntroOut 1.6s ease forwards;pointer-events:none}
 .brand-intro img{display:block;width:min(76vw,360px);height:auto;object-fit:contain}
 @keyframes brandIntroOut{0%,82%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
 html,body{margin:0}
@@ -91,6 +92,124 @@ footer img{height:58px;width:auto;display:block;margin:0 auto 10px}
 @media(max-width:700px){.search{order:3;width:100%}.brand img{height:44px}.home-intro{grid-template-columns:1fr;gap:18px;padding-top:10px}.home-intro .brand-symbol{max-height:260px}.home-intro h1{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+/* ===== Alinhamento central ===== */
+main{text-align:center}
+.wrap{text-align:center}
+label{text-align:center}
+input,select,textarea{text-align:center}
+textarea{text-align:left}
+.info{align-items:center}
+.linhaq,.miniaturas{justify-content:center}
+.tabela td,.tabela th{text-align:center}
+.tabbar,.buybar,.dots{display:none}
+@media(min-width:701px){.principal img:not(#imgMain):not(.logo-ph){display:none}}
+.passo{display:inline-flex;align-items:center;border:1px solid var(--linha);border-radius:999px;background:#fff;overflow:hidden}
+.passo button{width:44px;height:44px;border:0;background:none;color:var(--roxo);font-size:20px;font-weight:700;cursor:pointer}
+.passo input,.passo span{width:48px;border:0;padding:0;text-align:center;font-weight:700;background:none;-moz-appearance:textfield}
+.passo input::-webkit-inner-spin-button{display:none}
+
+/* ===== Celular ===== */
+@media(max-width:700px){
+  html{-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+  body.no-tabs{padding-bottom:0}
+  .wrap{padding:0 16px}
+  input,select,textarea{font-size:16px;min-height:48px;border-radius:12px}
+  h1{font-size:24px}
+
+  header{position:static;background:none}
+  .top{background:var(--roxo);justify-content:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 14px}
+  .brand{width:100%;display:flex;justify-content:center}
+  .brand img{height:48px}
+  .search{order:3;width:100%;flex:none;background:#fff;border-radius:999px;padding:4px}
+  .search input{border:0;min-height:40px;border-radius:999px;background:none;padding-left:70px}
+  .search input:focus{outline:0}
+  .search:focus-within{box-shadow:0 0 0 3px rgba(189,134,40,.55)}
+  .search button{border-radius:999px;min-height:40px;width:70px;padding:0}
+  .acoes{display:none}
+  nav.cats{position:sticky;top:0;z-index:20;border:0;scrollbar-width:none;box-shadow:0 6px 18px rgba(86,0,71,.25);padding-top:env(safe-area-inset-top)}
+  nav.cats::-webkit-scrollbar{display:none}
+  nav.cats .wrap{gap:8px;padding:10px 16px;width:max-content;min-width:100%;max-width:none;justify-content:safe center}
+  nav.cats a{padding:8px 16px;border-radius:999px;border:1px solid rgba(250,246,240,.25)}
+  nav.cats a.on{background:var(--ouro);color:var(--roxo);border-color:var(--ouro)}
+
+  main{padding:20px 0 32px}
+  main.inicio{padding-top:0}
+  main.inicio>.wrap{padding:0}
+
+  /* Capa de tela cheia */
+  .home-intro{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(380px,calc(100svh - 258px),580px);padding:0 24px 28px;gap:0;overflow:hidden;border-radius:0 0 28px 28px;background:var(--roxo);color:var(--creme)}
+  .home-intro .brand-symbol{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+  .home-intro::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(86,0,71,0) 25%,rgba(58,0,49,.82) 62%,#3a0031 100%)}
+  .home-intro>div{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center}
+  .home-intro .brand-mark{display:none}
+  .home-intro h1{color:var(--creme);font-size:30px}
+  .home-intro p{color:rgba(250,246,240,.88);font-size:15px;line-height:1.6;margin:0 0 20px}
+  .home-intro .btn{background:var(--ouro);color:var(--roxo);padding:15px 36px}
+  .home-products{padding:28px 14px 0;scroll-margin-top:64px}
+  .home-products h2{font-size:24px}
+
+  /* Vitrine em 2 colunas */
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card{border-radius:18px;border:0;box-shadow:0 4px 16px rgba(86,0,71,.1);transition:transform .15s}
+  .card:active{transform:scale(.97)}
+  .thumb{aspect-ratio:4/5}
+  .info{padding:10px 8px 14px}
+  .nome{font-size:13.5px}
+
+  .btn{border-radius:999px;min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+  .btn.sm{min-height:40px;padding:8px 14px}
+  .box{border-radius:18px;border:0;box-shadow:0 4px 16px rgba(86,0,71,.08)}
+  .aviso{border-radius:14px}
+
+  /* Produto: galeria deslizante */
+  .prod{gap:18px;grid-template-columns:minmax(0,1fr)}
+  .prod>*{min-width:0}
+  .crumb{display:none}
+  .galeria{margin:-20px -16px 0}
+  .principal{display:flex;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:0 0 28px 28px}
+  .principal::-webkit-scrollbar{display:none}
+  .principal img{flex:0 0 100%;scroll-snap-align:center}
+  .principal img.logo-ph{flex:0 0 45%;margin:0 auto}
+  .miniaturas{display:none}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+  .dots i{width:7px;height:7px;border-radius:9px;background:#d9cbbf;transition:width .2s}
+  .dots i.on{width:22px;background:var(--ouro)}
+  body.no-tabs main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  body.no-tabs footer{display:none}
+  .buybar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(86,0,71,.16);border-radius:22px 22px 0 0}
+  .buybar .btn{flex:1;padding:12px 8px}
+  .acoes-prod{display:none!important}
+
+  /* Carrinho e checkout */
+  .item{flex-direction:column;gap:8px;padding:18px 0}
+  .item img{width:120px;height:120px}
+  .item .x{width:100%}
+  .item .linhaq [data-del]{margin-left:0!important}
+  .cart-total{flex-direction:column}
+  .cart-total .btn{width:100%}
+
+  /* Painel: tabela vira cartões */
+  main .wrap>div[style*="space-between"]{justify-content:center!important}
+  .tabela,.tabela tbody,.tabela tr,.tabela td{display:block;width:100%!important}
+  .tabela thead{display:none}
+  .tabela tr{padding:14px 0;border-bottom:1px solid var(--linha)}
+  .tabela td{border:0;padding:4px 10px;white-space:normal!important}
+  .tabela td img{margin:0 auto}
+  .tabela td[data-l]::before{content:attr(data-l) ": ";color:var(--cinza);font-size:12px}
+
+  footer{border-radius:28px 28px 0 0;padding:32px 0;line-height:1.7}
+
+  /* Menu fixo inferior */
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(86,0,71,.14);border-radius:22px 22px 0 0}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:var(--cinza);position:relative;border-radius:14px}
+  .tabbar a.on{color:var(--roxo);background:#f4eaf2}
+  .tabbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar .badge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;border-radius:9px}
+  body.no-tabs .tabbar{display:none}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;text-align:center;border-radius:999px}
+}
+@media(prefers-reduced-motion:reduce){.brand-intro{display:none}}
 </style>
 </head>
 <body>
@@ -100,7 +219,7 @@ footer img{height:58px;width:auto;display:block;margin:0 auto 10px}
 <header>
   <div class="wrap top">
     <a class="brand" href="#/"><img src="assets/logo-colorido-sem-fundo.png" alt="Alma &amp; Axé"></a>
-    <form class="search" id="buscaForm"><input name="q" placeholder="Buscar velas, banhos, joias..." aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
+    <form class="search" id="buscaForm"><input name="q" placeholder="Buscar produtos" aria-label="Buscar produtos"><button type="submit">Buscar</button></form>
     <div class="acoes"><a class="painel" href="#/admin">Área da loja</a><a class="cart-btn" href="#/carrinho">Carrinho<span class="badge" id="cartN">0</span></a></div>
   </div>
   <nav class="cats" id="cats"></nav>
@@ -114,7 +233,13 @@ footer img{height:58px;width:auto;display:block;margin:0 auto 10px}
 <div>Alma &amp; Axé · Espiritualidade, força e conexão em cada caminho.</div>
   </div>
 </footer>
-<div class="toast" id="toast"></div>
+<nav class="tabbar" aria-label="Menu principal">
+  <a href="#/" data-tab="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Início</span></a>
+  <a href="#/buscar" data-tab="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg><span>Buscar</span></a>
+  <a href="#/carrinho" data-tab="carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 13H5L6 8zM9 8a3 3 0 0 1 6 0"/></svg><span>Carrinho</span><span class="badge" id="cartM">0</span></a>
+  <a href="#/admin" data-tab="admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10l1-6h12l1 6M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Área da loja</span></a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 const LOGO_COR = "assets/logo-colorido-sem-fundo.png";
@@ -168,7 +293,7 @@ function thumb(p){
   const img=(p.imagens||[])[0];
   return img ? `<div class="thumb"><img src="${img}" alt="${esc(p.nome)}"></div>` : `<div class="thumb vazio"><img src="${LOGO_COR}" alt=""></div>`;
 }
-function renderHeader(){ $("#cartN").textContent = cartQtd(); }
+function renderHeader(){ const n=cartQtd(); $("#cartN").textContent=n; $("#cartM").textContent=n; $("#cartM").hidden=!n; }
 function renderCats(atual){
   const cats=[...new Set([...CATEGORIAS, ...S.produtos.map(p=>p.categoria).filter(Boolean)])];
   $("#cats").innerHTML = `<div class="wrap"><a href="#/" class="${atual?'':'on'}">Todos</a>` +
@@ -213,14 +338,15 @@ function vProduto(id){
   return `<div class="wrap">
     <div class="crumb"><a href="#/">Início</a>${p.categoria?` › <a href="#/categoria/${encodeURIComponent(p.categoria)}">${esc(p.categoria)}</a>`:""} › ${esc(p.nome)}</div>
     <div class="prod">
-      <div><div class="principal">${main}</div>${minis}</div>
+      <div class="galeria"><div class="principal">${imgs.length>1?imgs.map((s,i)=>`<img ${i?'':'id="imgMain"'} src="${s}" alt="${esc(p.nome)}">`).join(""):main}</div>${minis}${imgs.length>1?`<div class="dots">${imgs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join("")}</div>`:""}</div>
       <div>
         <h1>${esc(p.nome)}</h1>
         <div class="sub">Vendido por <strong>Alma &amp; Axé</strong></div>
         <div class="preco" style="font-size:30px;margin:14px 0">${BRL(p.preco)}</div>
         <span class="status ${p.estoque>0?'ok':'no'}">${p.estoque>0?`${p.estoque} disponível(is)`:"Esgotado"}</span>
-        ${p.estoque>0?`<div class="linhaq"><label style="margin:0">Quantidade</label><input type="number" id="qtd" min="1" max="${p.estoque}" value="1" style="width:100px"></div>
-        <div style="display:grid;gap:10px"><button class="btn" id="addBtn">Adicionar ao carrinho</button><button class="btn ouro" id="buyBtn">Comprar agora</button></div>`:""}
+        ${p.estoque>0?`<div class="linhaq"><label style="margin:0">Quantidade</label><div class="passo"><button type="button" data-q="-1" aria-label="Diminuir">−</button><input type="number" id="qtd" min="1" max="${p.estoque}" value="1" inputmode="numeric" aria-label="Quantidade"><button type="button" data-q="1" aria-label="Aumentar">+</button></div></div>
+        <div class="acoes-prod" style="display:grid;gap:10px"><button class="btn" data-acao="add">Adicionar ao carrinho</button><button class="btn ouro" data-acao="buy">Comprar agora</button></div>
+        <div class="buybar"><button class="btn linha" data-acao="add">Adicionar</button><button class="btn ouro" data-acao="buy">Comprar agora</button></div>`:""}
         <div class="box" style="margin-top:20px"><h2 style="font-size:16px">Descrição</h2><p style="white-space:pre-line;margin:0;line-height:1.6">${esc(p.descricao||"Sem descrição.")}</p></div>
       </div>
     </div></div>`;
@@ -245,7 +371,7 @@ function vCarrinho(){
       <div class="x"><a href="#/produto/${i.p.id}" style="font-weight:600">${esc(i.p.nome)}</a><div class="sub">${BRL(i.p.preco)} un.</div>
       <div class="linhaq" style="margin:8px 0 0"><button class="btn linha sm" data-dec="${i.id}">−</button><span>${i.qtd}</span><button class="btn linha sm" data-inc="${i.id}">+</button><button class="btn linha sm" data-del="${i.id}" style="margin-left:auto">Remover</button></div></div>
       <div style="font-weight:800;color:var(--roxo)">${BRL(i.p.preco*i.qtd)}</div></div>`).join("")}</div>
-    <div class="box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+    <div class="box cart-total" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
       <div><div class="sub">Subtotal</div><div class="total">${BRL(total)}</div><div class="sub">Frete calculado na finalização</div></div>
       <a class="btn ouro" href="#/checkout">Finalizar compra</a></div></div></div>`;
 }
@@ -253,7 +379,8 @@ function vCheckout(){
   const itens=itensCarrinho();
   if(!itens.length) return `<div class="wrap vazio-msg"><p>Seu carrinho está vazio.</p><a class="btn" href="#/">Voltar à loja</a></div>`;
   const total=itens.reduce((a,i)=>a+i.p.preco*i.qtd,0);
-  const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${t}" required></div>`;
+  const auto={nome:"name",email:"email",tel:"tel",cep:"postal-code",endereco:"street-address",bairro:"address-level3",cidade:"address-level2"};
+  const campo=(n,l,t="text")=>`<div><label>${l}</label><input name="${n}" type="${n==="tel"?"tel":t}" autocomplete="${auto[n]}" ${n==="cep"?'inputmode="numeric"':''} required></div>`;
   return `<div class="wrap"><h1>Finalizar compra</h1><div class="prod">
     <form class="box" id="form" novalidate>
       <h2 style="font-size:16px">Seus dados</h2>
@@ -288,7 +415,7 @@ function vAdmin(){
     <button class="btn" style="width:100%;margin-top:14px">Entrar</button><p class="sub" id="loginErr"></p></form></div>`;
   const linhas = S.produtos.map(p=>`<tr>
     <td style="width:56px">${p.imagens?.[0]?`<img src="${p.imagens[0]}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:6px">`:""}</td>
-    <td>${esc(p.nome)}</td><td>${esc(p.categoria||"—")}</td><td>${BRL(p.preco)}</td><td>${p.estoque}</td>
+    <td>${esc(p.nome)}</td><td data-l="Categoria">${esc(p.categoria||"—")}</td><td data-l="Preço">${BRL(p.preco)}</td><td data-l="Estoque">${p.estoque}</td>
     <td><button class="btn linha sm" data-tog="${p.id}">${p.ativo!==false?"Visível":"Oculto"}</button></td>
     <td style="white-space:nowrap"><button class="btn linha sm" data-edit="${p.id}">Editar</button> <button class="btn perigo sm" data-rm="${p.id}">Excluir</button></td></tr>`).join("");
   const pedidos = S.pedidos.slice().reverse().map(o=>`<div class="box" style="margin-bottom:10px"><strong>#${esc(o.id)}</strong> · ${new Date(o.data).toLocaleString("pt-BR")} · ${BRL(o.total)} · ${esc(o.cliente.nome)} (${esc(o.cliente.tel)})<div class="sub">${o.itens.map(i=>`${i.qtd}× ${esc(i.nome)}`).join(", ")} · status: ${esc(o.status)}</div></div>`).join("");
@@ -312,7 +439,7 @@ function vForm(id){
   <h1>${p?"Editar produto":"Novo produto"}</h1>
   <form class="box" id="pf" novalidate>
     <label>Nome do produto</label><input name="nome" required value="${esc(v.nome)}">
-    <div class="grid2"><div><label>Categoria</label><input name="categoria" list="cats" value="${esc(v.categoria)}" placeholder="Escolha ou digite"><datalist id="cats">${CATEGORIAS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
+    <div class="grid2"><div><label>Categoria</label><input name="categoria" list="listaCats" value="${esc(v.categoria)}" placeholder="Escolha ou digite"><datalist id="listaCats">${CATEGORIAS.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></div>
       <div><label>Preço (R$)</label><input name="preco" inputmode="decimal" required value="${v.preco===""?"":String(v.preco).replace(".",",")}" placeholder="0,00"></div></div>
     <div class="grid2"><div><label>Estoque (unidades)</label><input name="estoque" type="number" min="0" required value="${v.estoque}"></div>
       <div><label>Visível na loja</label><select name="ativo"><option value="1" ${v.ativo!==false?"selected":""}>Sim</option><option value="0" ${v.ativo===false?"selected":""}>Não (oculto)</option></select></div></div>
@@ -374,15 +501,25 @@ function route(){
   else if(a==="admin" && b==="editar"){ const p=achar(c); rascunho=p?[...(p.imagens||[])]:[]; h=vForm(p?c:null) }
   else if(a==="admin") h=vAdmin();
   else h=vHome();
-  $("#app").innerHTML=h; window.scrollTo(0,0); renderHeader();
+  $("#app").innerHTML=h;
+  $("#app").classList.toggle("inicio", !a||a==="buscar");
+  document.body.classList.toggle("no-tabs", !!$(".buybar"));
+  const tab={carrinho:"carrinho",checkout:"carrinho",obrigado:"carrinho",admin:"admin",busca:"buscar",buscar:"buscar"}[a]||"inicio";
+  document.querySelectorAll(".tabbar a").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  window.scrollTo(0,0); renderHeader();
+  if(a==="buscar") $("#buscaForm input").focus();
+  const on=$("#cats a.on"); if(on) $("#cats").scrollLeft=on.offsetLeft-($("#cats").clientWidth-on.offsetWidth)/2;
+  const g=$(".principal");
+  if(g) g.addEventListener("scroll",()=>{ const i=Math.round(g.scrollLeft/g.clientWidth); document.querySelectorAll(".dots i").forEach((d,n)=>d.classList.toggle("on",n===i)) },{passive:true});
 }
 document.addEventListener("click", e=>{
   const t=e.target.closest("button,img");
   if(!t) return;
   if(t.classList.contains("mini")){ $("#imgMain").src=t.src; document.querySelectorAll(".miniaturas .mini").forEach(x=>x.classList.toggle("on",x===t)); return }
-  if(t.id==="addBtn"||t.id==="buyBtn"){
+  if(t.dataset.q){ const i=$("#qtd"); i.value=Math.min(+i.max,Math.max(1,(parseInt(i.value)||1)+Number(t.dataset.q))); return }
+  if(t.dataset.acao){
     const [,b]=rota(); const q=Math.max(1,parseInt($("#qtd").value)||1);
-    if(addCart(b,q) && t.id==="buyBtn") location.hash="#/checkout";
+    if(addCart(b,q) && t.dataset.acao==="buy") location.hash="#/checkout";
     return;
   }
   const ds=t.dataset;
